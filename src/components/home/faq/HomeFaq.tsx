@@ -72,7 +72,7 @@ const HomeFaq = () => (
             name="home-faq"
             className="group rounded-xl border bg-[#FFFEF8] border-primary open:bg-primary open:text-white transition-colors duration-200"
           >
-            <summary className="flex items-center justify-between gap-4 px-4 py-4 lg:px-6 lg:py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <summary className="flex items-center justify-between gap-4 px-4 py-2 lg:px-4 lg:py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
               <h3 className="flex-1 min-w-0 text-[14px] lg:text-[16px] leading-[140%] font-medium group-open:font-semibold">
                 {i + 1}. {item.q}
               </h3>

@@ -2,6 +2,7 @@ import dynamic from "next/dynamic";
 import HeroSection from "@/components/home/hero/heroSection";
 import GreenFinancing from "./financing/GreenFinancing";
 import CategoryList from "../categories/CategoryList";
+import HomeFaq from "./faq/HomeFaq";
 
 const TrustedBy = dynamic(() => import("./Trusts/TrustedBy"), {
   loading: () => <div className="min-h-[180px]" />,
@@ -78,9 +79,12 @@ const HomePage = () => {
       <div className="blogs-section mx-auto">
         <BlogsSection />
       </div>
-      <div className="contact-section mx-auto   bg-cream">
+        <HomeFaq />
+      {/* id: target of the FAQ "Contact Us" button; scroll-mt clears the fixed header */}
+      <div id="contact" className="contact-section mx-auto scroll-mt-[90px] bg-cream">
         <ContactSection />
       </div>
+    
     </div>
   );
 };

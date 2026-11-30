@@ -81,8 +81,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
+  jsonld,
 }: Readonly<{
   children: React.ReactNode;
+  /** Per-page JSON-LD from app/@jsonld, kept outside MainLayout so it is in the server HTML */
+  jsonld: React.ReactNode;
 }>) {
   const isProd = isProductionIndexable;
   const enableDiagnostics = process.env.NODE_ENV !== "production";
@@ -240,6 +243,7 @@ export default function RootLayout({
         </noscript>
         {/* End Google Tag Manager (noscript) */}
 
+        {jsonld}
         <MainLayout isProd={isProd}>{children}</MainLayout>
 
         {/* LinkedIn Insight Tag - deferred until user intent/idle */}

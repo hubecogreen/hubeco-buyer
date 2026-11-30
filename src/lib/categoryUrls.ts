@@ -238,3 +238,16 @@ export function normalizeChildFilterUrl(
   }
   return childSelectionTarget(resolved.category, resolved.subCategory, children);
 }
+
+/** Category > subcategory > child crumbs for a resolved category page */
+export function categoryBreadcrumbs(resolved: ResolvedCategory) {
+  const { category, subCategory, childCategory } = resolved;
+  return [
+    category && { name: category.name, href: categoryPath(category.seoSlug) },
+    subCategory && { name: subCategory.name, href: categoryPath(category?.seoSlug, subCategory.seoSlug) },
+    childCategory && {
+      name: childCategory.name,
+      href: categoryPath(category?.seoSlug, subCategory?.seoSlug, childCategory.seoSlug),
+    },
+  ].filter((crumb): crumb is { name: string; href: string } => !!crumb);
+}

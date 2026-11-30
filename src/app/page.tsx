@@ -8,59 +8,62 @@ const isProductionIndexable =
   !apiBaseUrl.includes("dev") &&
   !apiBaseUrl.includes("localhost");
 
-// Organization Schema component
-function OrganizationSchema() {
-  const schemaData = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Hubeco Market",
-    alternateName: "Hubeco MarketPlace",
-    url: "https://hubeco.market",
-    logo: "https://hubeco.market/images/Rlogo.png",
-    sameAs: [
-      "https://www.facebook.com/people/HubecoMarket/61566048633254",
-      "https://www.instagram.com/hubeco.market/",
-      "https://www.linkedin.com/company/hubeco-market/",
-      "https://www.youtube.com/@hubeco.marketplace"
-    ],
-    contactPoint: {
-      "@type": "ContactPoint",
+// Home page structured data (Organization + WebSite + WebPage), as supplied by the SEO team
+const homeSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://hubeco.market/#organization",
+      name: "Hubeco",
+      url: "https://hubeco.market/",
+      description:
+        "Hubeco is an Indian digital marketplace for sustainable building materials, eco-friendly construction products and procurement solutions. It connects buyers with suppliers and provides access to quotation requests and green financing solutions.",
+      logo: {
+        "@type": "ImageObject",
+        "@id": "https://hubeco.market/#logo",
+        url: "https://hubeco.market/images/Rlogo.png",
+        contentUrl: "https://hubeco.market/images/Rlogo.png",
+      },
+      email: "info@hubeco.market",
       telephone: "+91 9985544055",
-      contactType: "Customer Service",
-      areaServed: "IN",
-      availableLanguage: ["English"]
-    }
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-    />
-  );
-}
-
-function WebsiteSchema() {
-  const schemaData = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Hubeco",
-    alternateName: "Hubeco Market",
-    url: "https://hubeco.market",
-    description:
-      "Marketplace for sustainable, eco-friendly, and low-carbon building materials.",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: "https://hubeco.market/products?search={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-    />
-  );
-}
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: "+91 9985544055",
+        email: "info@hubeco.market",
+        contactType: "customer support",
+        areaServed: "IN",
+        availableLanguage: ["English", "Hindi"],
+      },
+      sameAs: [
+        "https://www.instagram.com/hubeco.market/",
+        "https://www.facebook.com/people/HubecoMarket/61566048633254/",
+        "https://www.youtube.com/@hubeco.marketplace",
+        "https://www.linkedin.com/company/hubeco-market/",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://hubeco.market/#website",
+      url: "https://hubeco.market/",
+      name: "Hubeco",
+      publisher: { "@id": "https://hubeco.market/#organization" },
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://hubeco.market/#webpage",
+      url: "https://hubeco.market/",
+      name: "Sustainable Building Materials & Green Construction Products | Hubeco",
+      description:
+        "Discover sustainable building materials in India. Explore eco-friendly construction products, connect with suppliers, request quotations and access green financing through Hubeco.",
+      isPartOf: { "@id": "https://hubeco.market/#website" },
+      about: { "@id": "https://hubeco.market/#organization" },
+      mainEntity: { "@type": "Thing", name: "Sustainable Building Materials" },
+      inLanguage: "en-IN",
+    },
+  ],
+};
 
 export const metadata: Metadata = {
   title: "Sustainable Building Materials Marketplace | Hubeco",
@@ -98,8 +101,10 @@ export const metadata: Metadata = {
 export default function MyApp() {
   return (
     <div className="bg-cream ">
-      <OrganizationSchema />
-      <WebsiteSchema />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema) }}
+      />
       <HomePage />
     </div>
   );

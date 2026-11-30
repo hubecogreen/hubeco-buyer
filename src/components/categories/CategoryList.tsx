@@ -200,7 +200,7 @@ return(
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:justify-between gap-4">
           <h2 className="text-[28px] lg:text-[43px] lg:text-start text-center text-brown">
-            {title}
+            {title === "Building Systems" ? "Eco-Friendly Building Systems" : "Sustainable Building Materials"}
           </h2>
 
           {/* <CustomButton
@@ -235,7 +235,7 @@ return(
 
   return (
     <>
-      <CategorySection title="Building Materials" data={categories} />
+      <CategorySection  title="Building Materials" data={categories} />
       <CategorySection
         title="Building Systems"
         data={categories}

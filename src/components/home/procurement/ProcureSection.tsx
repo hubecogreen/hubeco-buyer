@@ -6,7 +6,7 @@ const ProcureSection: React.FC = () => {
     const services = [
         {
             id: 1,
-            title: "100% Sustainable, Certified Materials",
+            title: "100% Certified Sustainable Building Materials",
             icon: "/images/procurement/icon1.png",
             description:
                 "We list only GreenPro, GRIHA and EPD certified materials",
@@ -16,7 +16,7 @@ const ProcureSection: React.FC = () => {
             title: "Transparent Sourcing & Pricing",
             icon: "/images/procurement/icon2.png",
             description:
-                "View verified suppliers, specs and prices for smarter procurement",
+                "View verified suppliers, specs and prices of green building materials",
         },
         {
             id: 3,
@@ -30,7 +30,7 @@ const ProcureSection: React.FC = () => {
             title: "Expert Support for Green Projects",
             icon: "/images/procurement/icon4.png",
             description:
-                "We help you choose materials aligned with GRIHA, IGBC and LEED",
+                "We help you choose green building materials aligned with GRIHA, IGBC and LEED",
         },
     ];
 
@@ -48,7 +48,7 @@ const ProcureSection: React.FC = () => {
           mb-[20px] sm:mb-[23px]
         "
                 >
-                    Why Procure from Us?
+                    Why  Source Green Building Materials from Us?
                 </h2>
 
                 {/* CONTENT ROW */}
@@ -71,8 +71,8 @@ const ProcureSection: React.FC = () => {
                     >
                         <img
                             loading="lazy"
-                  decoding="async"
-                  src="/images/procurement/img1.webp"
+                            decoding="async"
+                            src="/images/procurement/img1.webp"
                             alt="Procurement Benefits"
                             className="w-full h-full object-cover lg:object-cover md:object-cover md:object-[50%_25%] md:block lg:block block"
                         />
@@ -107,8 +107,8 @@ const ProcureSection: React.FC = () => {
                             >
                                 <img
                                     loading="lazy"
-                  decoding="async"
-                  src={service.icon}
+                                    decoding="async"
+                                    src={service.icon}
                                     alt={service.title}
                                     className="w-[32px] h-[32px] xs:w-[36px] xs:h-[36px] md:h-[52px] md:w-[52px] sm:w-[42px] sm:h-[42px] lg:w-[65px] lg:h-[65px]"
                                 />

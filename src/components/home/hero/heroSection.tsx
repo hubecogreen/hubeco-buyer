@@ -116,22 +116,22 @@ const HeroSection = () => {
                 Procurement Platform for
               </span> <br className="lg:block md:hidden block" />
               {/* Smarter,{" "} */}
-<span className="inline-flex items-center whitespace-nowrap">
-  <span className="bg-primary px-2 py-1 rounded text-cream inline-block">
-    {"Sustainable".split("").map((char, i) => (
-      <motion.span
-        key={i}
-        className="inline-block"
-      >
-        {char}
-      </motion.span>
-    ))}
-  </span>
+              <span className="inline-flex items-center whitespace-nowrap">
+                <span className="bg-primary px-2 py-1 rounded text-cream inline-block">
+                  {"Sustainable".split("").map((char, i) => (
+                    <motion.span
+                      key={i}
+                      className="inline-block"
+                    >
+                      {char}
+                    </motion.span>
+                  ))}
+                </span>
 
-  <span className="ml-1">Construction</span>
-</span>
+                <span className="ml-1">Construction</span>
+              </span>
               {/* <br className="md:hidden block" /> */}
-              
+
             </h1>
           </div>
 
@@ -173,14 +173,12 @@ const HeroSection = () => {
         </div>
         <hr className="border-white/40 w-full lg:my-6 my-[10px]" />
 
-       <div className="lg:flex block items-center gap-12 lg:pb-[50px] pb-[18px]">
-         <div className="flex-1">
-    <p className="max-[390px] text-[16px] md:text-[20px] lg:leading-[30px] leading-[20px] lg:mt-2 font-regular">
-      Source certified sustainable materials, building systems and green
-      financing from verified suppliers. Upload BOQs, compare quotes and
-      build a greener future.
-    </p>
-  </div>
+        <div className="lg:flex block items-center gap-12 lg:pb-[50px] pb-[18px]">
+          <div className="flex-1">
+            <p className="max-[390px] text-[16px] md:text-[20px] lg:leading-[30px] leading-[20px] lg:mt-2 font-regular">
+              Source certified eco-friendly building materials, systems and green financing from verified suppliers. Upload BOQs, compare quotes and build a greener future.
+            </p>
+          </div>
 
           <div className=" gap-3 mt-4 flex  lg:gap-6 relative z-30  ">
             <div className="relative w-full lg:w-[190px]">

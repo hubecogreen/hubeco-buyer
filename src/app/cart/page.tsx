@@ -35,6 +35,7 @@ import { saveCart, saveCartCount } from "@/reduxStore/slices/userSlice";
 // import SkeletonLoader from "./components/summarySkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import CartLoadingSkeleton from "./components/CartLoadingSkeleton.";
+import { apiErrorText } from "@/lib/apiErrorText";
 
 const Cart = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -76,7 +77,7 @@ const Cart = () => {
       getCart();
       // toast.error("Invalid Request");
     } else {
-      toast.error(result?.data?.message);
+      toast.error(apiErrorText(result?.data?.message));
     }
   };
 
@@ -91,7 +92,7 @@ const Cart = () => {
       getCart();
       // toast.error("Invalid Request");
     } else {
-      toast.error(result?.data?.message);
+      toast.error(apiErrorText(result?.data?.message));
     }
   };
   // useEffect(() => {
@@ -171,11 +172,12 @@ const Cart = () => {
         dispatch(saveCartCount([]));
       } else if (
         result?.data?.intent == "ERROR" &&
-        result?.data?.message[1]?.message == "address should not be empty"
+        Array.isArray(result?.data?.message) &&
+        result.data.message.some((m: any) => m?.message == "address should not be empty")
       ) {
         toast.error("Please Select Shipping Address to calculate shipping");
       } else {
-        toast.error(result?.data?.message || "Unable to Calculate Shipping");
+        toast.error(apiErrorText(result?.data?.message, "Unable to Calculate Shipping"));
       }
     } else if (result?.status === 404) {
       toast.error("Invalid Request");
@@ -184,7 +186,7 @@ const Cart = () => {
       handleCalculateShipping(address);
       // toast.error("Invalid Request");
     } else {
-      toast.error(result?.data?.message);
+      toast.error(apiErrorText(result?.data?.message, "Unable to Calculate Shipping"));
     }
   };
 
@@ -264,13 +266,12 @@ const Cart = () => {
         if (response?.data) {
           setAddresses(response?.data); 
           if (response?.data?.length > 0) {
-            const addId =
-              response &&
-              response?.data.forEach((element: any) => {
-                if (element?.isDefault == true) {
-                  handleCalculateShipping(element);
-                }
-              });
+            // Default address, or the first one if none is marked default, so a user
+            // with saved addresses never lands on the cart with nothing selected
+            const preselected =
+              response.data.find((element: any) => element?.isDefault == true) ??
+              response.data[0];
+            handleCalculateShipping(preselected);
           } else {
             setEnableCheckout(false);
             setOpenShipping(true);
@@ -294,7 +295,13 @@ const Cart = () => {
     router.push("/checkout");
   };
 
-  const reloadCart = () => {
+  const reloadCart = (itemsLeft?: number) => {
+    // No delivery address chosen yet, or the last item was just removed: shipping can't be
+    // calculated (the API answers 400 CART_NOT_FOUND for an empty cart), just refresh the cart
+    if (!selectedAddress?.id || itemsLeft === 0) {
+      getCart(false);
+      return;
+    }
     handleCalculateShipping(selectedAddress);
   };
 
@@ -390,7 +397,7 @@ const Cart = () => {
         {open ? (
           <AlertDialog open={open}>
             {/* <AlertDialogOverlay className="" style={{ backgroundCoslor: 'rgba(0, 0, 0, 0.5)' }} /> */}
-            <AlertDialogContent>
+            <AlertDialogContent className="bg-cream">
               <AlertDialogHeader>
                 <BsExclamationCircle
                   className="w-full flex justify-center items-center text-center mb-4"
@@ -404,7 +411,7 @@ const Cart = () => {
               <AlertDialogFooter className="flex sm:justify-center justify-center w-full items-center">
                 <AlertDialogCancel
                   onClick={() => setOpen(false)}
-                  className="h-[35px] md:h-[45px] md:w-24  w-16"
+                  className="h-[35px] md:h-[45px] md:w-24 w-16 bg-cream hover:bg-cream text-brown"
                 >
                   No
                 </AlertDialogCancel>

@@ -58,6 +58,7 @@ import Custom404 from "../404/page";
 import { normalizePath } from "@/lib/utils";
 import SubmitEnquiryModal from "../modals/SubmitEnquiryModal";
 import { categoryPath } from "@/lib/categoryUrls";
+import { addToCartAsGuest } from "@/lib/pendingCart";
 
 interface ProductProps {
   slug: string;
@@ -399,8 +400,10 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
     // // console.log("ewbn", recentProducts);
     // Check if recentProducts exists and has items
     if (recentProducts && recentProducts?.length > 0) {
+      // Match by variant id: HSN is a tax code shared by many products, so matching on it
+      // stopped any other product with the same HSN from ever being added
       const isAlreadyPresent = recentProducts.some(
-        (item: any) => item?.HSN === product?.HSN
+        (item: any) => item?._id === product?._id
       );
 
       // If product is not already in the recent list
@@ -623,6 +626,11 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
   };
 
   const addToCart = async (id?: any) => {
+    // Guest: keep the item and continue after login (see lib/pendingCart.ts)
+    if (!getCookie("token")) {
+      addToCartAsGuest(id, quantity, router, (m) => toast(m));
+      return;
+    }
     const payloadData = {
       product: id,
       quantity: quantity,

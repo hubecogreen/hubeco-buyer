@@ -692,8 +692,9 @@ setAddresses(result.data)
     :
     <div>
       <div className="w-full grid md:grid-cols-3 grid-cols-1 gap-2">
-        {Array.isArray(addresses) && addresses.map((address, index) => (
-             <div key={index} className="border w-full grid rounded   border-slate-300 shadow-sm justify-start text-left p-5  mb-5">
+        {/* default address first, highlighted */}
+        {Array.isArray(addresses) && [...addresses].sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault)).map((address) => (
+             <div key={address.id} className={`w-full grid rounded shadow-sm justify-start text-left p-5 mb-5 ${address.isDefault ? "border-2 border-primary bg-[#EDF7F4]" : "border border-slate-300"}`}>
             <div>
           
              
@@ -750,7 +751,7 @@ setAddresses(result.data)
 
     {
                 address.isDefault?(
-                <h2 className="text-xs font-normal flex   justify-center mt-1 text-primary w-16 text-center py-0 h-[20px] border border-primary border-solid rounded ">Default</h2>
+                <h2 className="text-xs font-semibold flex justify-center items-center mt-1 text-white bg-primary w-24 text-center h-[22px] rounded ">Default</h2>
                 ):<></>
               }
              </div>
@@ -1009,7 +1010,7 @@ setAddresses(result.data)
               onCheckedChange={(e: any) => setChecked(e)}
               disabled={disableCheck}
               checked={checked}
-              className="accent-[#A92449]"
+              className="border-primary data-[state=unchecked]:border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-white"
             />
 
       <label

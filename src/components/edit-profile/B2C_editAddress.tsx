@@ -648,10 +648,11 @@ const B2C_editAddress: React.FC<AddressFormProps> = ({ nextStep }) => {
         <div>
           <div className="w-full grid md:grid-cols-3 grid-cols-1 gap-2">
             {Array.isArray(addresses) &&
-              addresses.map((address, index) => (
+              // default address first, highlighted
+              [...addresses].sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault)).map((address) => (
                 <div
-                  key={index}
-                  className="border md:w-full lg:w-full grid rounded border-slate-300 shadow-sm justify-start text-left md:p-5 p-3  mb-5"
+                  key={address.id}
+                  className={`md:w-full lg:w-full grid rounded shadow-sm justify-start text-left md:p-5 p-3 mb-5 ${address.isDefault ? "border-2 border-primary bg-[#EDF7F4]" : "border border-slate-300"}`}
                 >
                   <div>
                     <p className="text-brown text-md w-full flex leading-6  break-words  break-all">
@@ -724,7 +725,7 @@ const B2C_editAddress: React.FC<AddressFormProps> = ({ nextStep }) => {
                     </div>
 
                     {address.isDefault ? (
-                      <h2 className="text-xs font-normal flex   justify-center mt-1 text-primary w-16 text-center py-0 h-[20px] border border-primary border-solid rounded ">
+                      <h2 className="text-xs font-semibold flex justify-center items-center mt-1 text-white bg-primary w-24 text-center h-[22px] rounded ">
                         Default
                       </h2>
                     ) : (
@@ -1007,8 +1008,7 @@ const B2C_editAddress: React.FC<AddressFormProps> = ({ nextStep }) => {
                     onCheckedChange={(e: any) => setChecked(e)}
                     disabled={disableCheck}
                     checked={checked}
-                    color="#A92449"
-                    className="accent-[#A92449]"
+                    className="border-primary data-[state=unchecked]:border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-white"
                   />
 
                     <label

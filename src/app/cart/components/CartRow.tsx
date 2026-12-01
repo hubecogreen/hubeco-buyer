@@ -33,13 +33,14 @@ import { CircularProgress } from "@chakra-ui/react";
 import { FiFileText } from "react-icons/fi";
 import QuoteCompo from "./QuoteCompoCart";
 import { normalizePath } from "@/lib/utils";
+import { apiErrorText } from "@/lib/apiErrorText";
 
 interface CartRowProps {
   product: any;
   // refreshCart: () => void;
   cartId: string;
   shipErr: any;
-  reloadCart: () => void;
+  reloadCart: (itemsLeft?: number) => void;
   enable: any;
   address:any
   // handleChange: (e: React.ChangeEvent<HTMLInputElement>, minQty: number, maxQty: number) => void;
@@ -240,7 +241,7 @@ export default function CartRow({
     const result = err?.response;
     if (result?.status === 400) {
       if (result?.data?.intent == "ERROR" && result?.data?.message) {
-        toast.error(result?.data?.message);
+        toast.error(apiErrorText(result?.data?.message));
       } else if (
         result?.data?.intent == "ERROR" &&
         result?.data?.message == "Item out of stock"
@@ -269,7 +270,7 @@ export default function CartRow({
       await refreshTokens();
       UpdateCart(type);
     } else {
-      toast.error(result?.data?.message);
+      toast.error(apiErrorText(result?.data?.message));
     }
   };
 
@@ -309,7 +310,7 @@ export default function CartRow({
         setCookie("CartCount", result?.data?.items.length);
 
         // refreshCart();
-        reloadCart();
+        reloadCart(result?.data?.items?.length);
       }
     } catch (e: any) {
       handleApiError(e, type);
@@ -661,7 +662,7 @@ export default function CartRow({
         <AlertDialog open={open}>
           <AlertDialogOverlay className="z-30 bg-black/50" />
 
-          <AlertDialogContent>
+          <AlertDialogContent className="bg-cream">
             <AlertDialogHeader>
               <BsExclamationCircle
                 className="w-full flex justify-center items-center text-center mb-4"
@@ -675,7 +676,7 @@ export default function CartRow({
             <AlertDialogFooter className="flex sm:justify-center justify-center w-full items-center">
               <AlertDialogCancel
                 onClick={() => setOpen(false)}
-                className=" h-[35px] md:h-[45px] md:w-24  text-brown  w-16"
+                className="h-[35px] md:h-[45px] md:w-24 w-16 bg-cream hover:bg-cream text-brown"
               >
                 No
               </AlertDialogCancel>

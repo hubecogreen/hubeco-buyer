@@ -49,7 +49,7 @@ const HomeFaq = () => (
         <h2 className="text-[27px] lg:text-[40px] leading-[125%] tracking-[-0.6px] font-semibold font-['Poppins',sans-serif]">
           Frequently Asked Questions
         </h2>
-        <div className="rounded-xl bg-[#EDF7F4] border border-[#A9D5CA] p-5 lg:p-6 flex flex-col gap-4">
+        <div className="rounded-xl hidden lg:flex bg-[#EDF7F4] border border-[#A9D5CA] p-5 lg:p-6  lg:flex-col gap-4">
           <p className="text-[14px] lg:text-[16px] leading-[150%]">
             Have more questions for us? Our team can help you out. Get in touch with us!
           </p>
@@ -72,13 +72,13 @@ const HomeFaq = () => (
             name="home-faq"
             className="group rounded-xl border bg-[#FFFEF8] border-primary open:bg-primary open:text-white transition-colors duration-200"
           >
-            <summary className="flex items-center justify-between gap-4 px-4 py-2 lg:px-4 lg:py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <summary className="flex items-center justify-between gap-4 px-4 py-2 lg:px-4 lg:py-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
               <h3 className="flex-1 min-w-0 text-[14px] lg:text-[16px] leading-[140%] font-medium group-open:font-semibold">
                 {i + 1}. {item.q}
               </h3>
               <span
                 aria-hidden
-                className="shrink-0 flex items-center justify-center w-9 h-9 lg:w-10 lg:h-10 rounded-md border border-primary text-primary group-open:border-white/60 group-open:text-white"
+                className="shrink-0 flex items-center justify-center w-8 h-8 lg:w-8 lg:h-8 rounded-md border border-primary text-primary group-open:border-white/60 group-open:text-white"
               >
                 <Plus size={20} className="group-open:hidden" />
                 <X size={20} className="hidden group-open:block" />

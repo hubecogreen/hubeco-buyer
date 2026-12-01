@@ -8,6 +8,11 @@ const isProductionIndexable =
   !apiBaseUrl.includes("dev") &&
   !apiBaseUrl.includes("localhost");
 
+// One source for the home title/description: used by the metadata and the JSON-LD WebPage node
+const HOME_TITLE = "Sustainable Building Materials & Green Construction Products | Hubeco";
+const HOME_DESCRIPTION =
+  "Discover sustainable building materials in India. Explore eco-friendly construction products, connect with suppliers, request quotations and access green financing through Hubeco.";
+
 // Home page structured data (Organization + WebSite + WebPage), as supplied by the SEO team
 const homeSchema = {
   "@context": "https://schema.org",
@@ -54,9 +59,8 @@ const homeSchema = {
       "@type": "WebPage",
       "@id": "https://hubeco.market/#webpage",
       url: "https://hubeco.market/",
-      name: "Sustainable Building Materials & Green Construction Products | Hubeco",
-      description:
-        "Discover sustainable building materials in India. Explore eco-friendly construction products, connect with suppliers, request quotations and access green financing through Hubeco.",
+      name: HOME_TITLE,
+      description: HOME_DESCRIPTION,
       isPartOf: { "@id": "https://hubeco.market/#website" },
       about: { "@id": "https://hubeco.market/#organization" },
       mainEntity: { "@type": "Thing", name: "Sustainable Building Materials" },
@@ -66,9 +70,9 @@ const homeSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "Sustainable Building Materials Marketplace | Hubeco",
+  title: HOME_TITLE,
   description:
-    "Source sustainable building materials through Hubeco. Explore products, compare specifications and request pricing from suppliers for your projects",
+    HOME_DESCRIPTION,
   keywords:
     "sustainable building materials marketplace India, Green building materials, sustainable building materials, green construction materials, construction materials, sustainable materials, marketplace for green building materials, online shopping for building materials, online shopping for green building materials, online shopping for sustainable building materials, eco-friendly construction, green building materials, sustainable construction, buy eco materials, B2B construction marketplace, green construction solutions, carbon-neutral materials, environmentally friendly building suppliers, bio-digesters, waste management solutions, organic waste recycling, recycled construction materials, energy-efficient building materials, thermal insulation, solar roofing, smart glass, eco-friendly insulation, cool roof technology, sustainable energy solutions,low-carbon cement, green concrete, sustainable construction materials, eco-friendly cement, carbon-neutral concrete, geopolymer concrete, high-performance sustainable cement, upcycled construction materials, reclaimed metal, crushed glass aggregates, sustainable raw materials, wall systems, eco electrical solutions, eco plumbing solutions, sustainable boards and panels, eco boards, eco panels, green insulation solutions, green wall finishes, sustainable steel, eco adhesive solutions, reinforcement and additives, green bath fittings, eco sanitary solutions, eco paints, cement alternatives, brick alternatives, sand alternatives",
   icons: {
@@ -78,16 +82,22 @@ export const metadata: Metadata = {
     google: "TZB2HDrat5f3I40A452lngPPjOvK8aaeLE-TtkdOhks",
   },
   openGraph: {
-    title: "Sustainable Building Materials Marketplace | Hubeco",
+    title: HOME_TITLE,
     description:
-    "Source sustainable building materials through Hubeco. Explore products, compare specifications and request pricing from suppliers for your projects",
+    HOME_DESCRIPTION,
     siteName: "Hubeco",
     images: [
       {
         url: "/images/Admin-2.webp",
-        alt: "Hubeco Logo",
+        alt: "Hubeco – sustainable building materials marketplace",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: ["/images/Admin-2.webp"],
   },
   alternates: {
     canonical: "https://hubeco.market/",

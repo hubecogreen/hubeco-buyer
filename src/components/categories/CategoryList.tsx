@@ -176,10 +176,10 @@ const MobileRowCarousel = ({ items }: { items: any[] }) => {
   // -----------------------------
   // CATEGORY SECTION
   // -----------------------------
-  const CategorySection = ({ title, data }: any) => {
-   // Find correct parent by title
+  const CategorySection = ({ title, categoryName, data }: any) => {
+   // Use the original API category name for lookup; title is display text.
   const parentCategory = data.find(
-    (c: any) => c?.name?.toLowerCase() === title.toLowerCase()
+    (c: any) => c?.name?.toLowerCase() === categoryName.toLowerCase()
   );
 
   // Extract subCategories with their parent slug for SEO-friendly product URLs.
@@ -189,7 +189,7 @@ const MobileRowCarousel = ({ items }: { items: any[] }) => {
   }));
 return(
     <div
-      className={`px-4 bg-cream lg:max-w-[1440px] mx-auto ${title === "Building Systems"
+      className={`px-4 bg-cream lg:max-w-[1440px] mx-auto ${categoryName === "Building Systems"
           ? "lg:px-[100px] p-[20px] lg:py-[40px] "
           : "lg:px-[100px] py-[20px] lg:pt-[40px] lg:pb-[0px]"
         }`}
@@ -200,7 +200,7 @@ return(
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:justify-between gap-4">
           <h2 className="text-[28px] lg:text-[43px] lg:text-start text-center text-brown">
-            {title === "Building Systems" ? "Eco-Friendly Building Systems" : "Sustainable Building Materials"}
+            {title}
           </h2>
 
           {/* <CustomButton
@@ -235,9 +235,14 @@ return(
 
   return (
     <>
-      <CategorySection  title="Building Materials" data={categories} />
       <CategorySection
-        title="Building Systems"
+        title="Sustainable Building Materials"
+        categoryName="Building Materials"
+        data={categories}
+      />
+      <CategorySection
+        title="Eco-Friendly Building Systems"
+        categoryName="Building Systems"
         data={categories}
       />
     </>

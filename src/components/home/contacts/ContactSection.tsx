@@ -114,7 +114,7 @@ const ContactSection: React.FC = () => {
           </h2>
 
           <p className="text-[15px] lg:text-[20px] leading-tight whitespace-nowrap">
-            Reach out for certified materials,<br className ="lg:hidden"/>partnerships and request pricing
+            Reach out for certified green building materials,<br className ="lg:hidden"/>partnerships and pricing
           </p>
 
           {!isSubmitted ? (

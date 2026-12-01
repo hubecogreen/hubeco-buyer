@@ -10,41 +10,41 @@ import GetQuoteSheet from "@/components/GetQuoteSheet";
 import GetQuotePopover from "@/components/GetQuotePopover";
 
 const logos = [
-  "/images/home/hero/brand-logos/angrirus-logo.webp",
-  "/images/home/hero/brand-logos/banka-bio-logo.webp",
-  "/images/home/hero/brand-logos/bildtech-logo.webp",
-  "/images/home/hero/brand-logos/citadel-logo.webp",
-  "/images/home/hero/brand-logos/eco-strong-logo.webp",
+  { src: "/images/home/hero/brand-logos/angrirus-logo.webp", name: "Angirus" },
+  { src: "/images/home/hero/brand-logos/banka-bio-logo.webp", name: "Banka Bio" },
+  { src: "/images/home/hero/brand-logos/bildtech-logo.webp", name: "Biltech" },
+  { src: "/images/home/hero/brand-logos/citadel-logo.webp", name: "Citadel" },
+  { src: "/images/home/hero/brand-logos/eco-strong-logo.webp", name: "Eco Strong" },
 
-  "/images/home/hero/brand-logos/green-jam-logo.webp",
-  "/images/home/hero/brand-logos/jalsevak-logo.webp",
-  "/images/home/hero/brand-logos/magnus-logo.webp",
-  "/images/home/hero/brand-logos/meghalite-logo.webp",
-  "/images/home/hero/brand-logos/nanospan-greyscale-logo.webp",
+  { src: "/images/home/hero/brand-logos/green-jam-logo.webp", name: "Green Jams" },
+  { src: "/images/home/hero/brand-logos/jalsevak-logo.webp", name: "Jalsevak" },
+  { src: "/images/home/hero/brand-logos/magnus-logo.webp", name: "Magnus" },
+  { src: "/images/home/hero/brand-logos/meghalite-logo.webp", name: "Meghalite" },
+  { src: "/images/home/hero/brand-logos/nanospan-greyscale-logo.webp", name: "Nanospan" },
 
-  "/images/home/hero/brand-logos/path-frame-logo.webp",
-  "/images/home/hero/brand-logos/perfect-logo.webp",
-  "/images/home/hero/brand-logos/ploygon-logo.webp",
-  "/images/home/hero/brand-logos/radha-tmt-logo.webp",
-  "/images/home/hero/brand-logos/sai-iges-power-pvt-ltd-logo.webp",
+  { src: "/images/home/hero/brand-logos/path-frame-logo.webp", name: "Path Frame" },
+  { src: "/images/home/hero/brand-logos/perfect-logo.webp", name: "Perfect" },
+  { src: "/images/home/hero/brand-logos/ploygon-logo.webp", name: "Polygon" },
+  { src: "/images/home/hero/brand-logos/radha-tmt-logo.webp", name: "Radha TMT" },
+  { src: "/images/home/hero/brand-logos/sai-iges-power-pvt-ltd-logo.webp", name: "Sai IGES Power" },
 
-  "/images/home/hero/brand-logos/saltech-logo.webp",
-  "/images/home/hero/brand-logos/sbf-rapid-logo.webp",
-  "/images/home/hero/brand-logos/trigger-logo.webp",
-  "/images/home/hero/brand-logos/univ-logo.webp",
-  "/images/home/hero/brand-logos/vinayak-industries-logo.webp",
+  { src: "/images/home/hero/brand-logos/saltech-logo.webp", name: "Saltech" },
+  { src: "/images/home/hero/brand-logos/sbf-rapid-logo.webp", name: "SBF Rapid" },
+  { src: "/images/home/hero/brand-logos/trigger-logo.webp", name: "Trigger" },
+  { src: "/images/home/hero/brand-logos/univ-logo.webp", name: "Univ" },
+  { src: "/images/home/hero/brand-logos/vinayak-industries-logo.webp", name: "Vinayak Industries" },
 
-  "/images/home/hero/brand-logos/visaka-logo.webp",
-  "/images/home/hero/brand-logos/zydex-logo.webp",
-  "/images/home/hero/brand-logos/bonphu-logo.webp",
-  "/images/home/hero/brand-logos/kingston-logo.webp",
-  "/images/home/hero/brand-logos/bathous-logo.webp",
-  "/images/home/hero/brand-logos/hey-concreste-logo.webp",
-  "/images/home/hero/brand-logos/dalmia-logo.webp",
-  "/images/home/hero/brand-logos/ekam-eco-logo.webp",
-  "/images/home/hero/brand-logos/gaia-logo.webp",
-  "/images/home/hero/brand-logos/indowud-logo.webp",
-  "/images/home/hero/brand-logos/prayag-clay-logo.webp",
+  { src: "/images/home/hero/brand-logos/visaka-logo.webp", name: "Visaka" },
+  { src: "/images/home/hero/brand-logos/zydex-logo.webp", name: "Zydex" },
+  { src: "/images/home/hero/brand-logos/bonphu-logo.webp", name: "Bonphu" },
+  { src: "/images/home/hero/brand-logos/kingston-logo.webp", name: "Kingston" },
+  { src: "/images/home/hero/brand-logos/bathous-logo.webp", name: "Bathous" },
+  { src: "/images/home/hero/brand-logos/hey-concreste-logo.webp", name: "Hey Concrete" },
+  { src: "/images/home/hero/brand-logos/dalmia-logo.webp", name: "Dalmia" },
+  { src: "/images/home/hero/brand-logos/ekam-eco-logo.webp", name: "Ekam Eco" },
+  { src: "/images/home/hero/brand-logos/gaia-logo.webp", name: "Gaia" },
+  { src: "/images/home/hero/brand-logos/indowud-logo.webp", name: "Indowud" },
+  { src: "/images/home/hero/brand-logos/prayag-clay-logo.webp", name: "Prayag Clay" },
 ];
 
 const greenProLabels = ["GreenPro", "EPD", "GRIHA"];
@@ -116,22 +116,22 @@ const HeroSection = () => {
                 Procurement Platform for
               </span> <br className="lg:block md:hidden block" />
               {/* Smarter,{" "} */}
-<span className="inline-flex items-center whitespace-nowrap">
-  <span className="bg-primary px-2 py-1 rounded text-cream inline-block">
-    {"Sustainable".split("").map((char, i) => (
-      <motion.span
-        key={i}
-        className="inline-block"
-      >
-        {char}
-      </motion.span>
-    ))}
-  </span>
+              <span className="inline-flex items-center whitespace-nowrap">
+                <span className="bg-primary px-2 py-1 rounded text-cream inline-block">
+                  {"Sustainable".split("").map((char, i) => (
+                    <motion.span
+                      key={i}
+                      className="inline-block"
+                    >
+                      {char}
+                    </motion.span>
+                  ))}
+                </span>
 
-  <span className="ml-1">Construction</span>
-</span>
+                <span className="ml-1">Construction</span>
+              </span>
               {/* <br className="md:hidden block" /> */}
-              
+
             </h1>
           </div>
 
@@ -173,14 +173,12 @@ const HeroSection = () => {
         </div>
         <hr className="border-white/40 w-full lg:my-6 my-[10px]" />
 
-       <div className="lg:flex block items-center gap-12 lg:pb-[50px] pb-[18px]">
-         <div className="flex-1">
-    <p className="max-[390px] text-[16px] md:text-[20px] lg:leading-[30px] leading-[20px] lg:mt-2 font-regular">
-      Source certified sustainable materials, building systems and green
-      financing from verified suppliers. Upload BOQs, compare quotes and
-      build a greener future.
-    </p>
-  </div>
+        <div className="lg:flex block items-center gap-12 lg:pb-[50px] pb-[18px]">
+          <div className="flex-1">
+            <p className="max-[390px] text-[16px] md:text-[20px] lg:leading-[30px] leading-[20px] lg:mt-2 font-regular">
+              Source certified eco-friendly building materials, systems and green financing from verified suppliers. Upload BOQs, compare quotes and build a greener future.
+            </p>
+          </div>
 
           <div className=" gap-3 mt-4 flex  lg:gap-6 relative z-30  ">
             <div className="relative w-full lg:w-[190px]">
@@ -251,8 +249,9 @@ const HeroSection = () => {
                   className="flex shrink-0 items-center justify-center px-4"
                 >
                   <Image
-                    src={logo}
-                    alt={`logo-${i}`}
+                    src={logo.src}
+                    // second copy only repeats the marquee, so screen readers skip it
+                    alt={i < logos.length ? `${logo.name} – supplier on Hubeco` : ""}
                     width={80}
                     height={40}
                     className="h-10 w-auto object-contain max-w-[100px]"

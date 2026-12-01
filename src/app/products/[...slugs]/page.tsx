@@ -5,6 +5,7 @@ import { loadCategoryPage } from "@/lib/categoryTreeServer";
 import {
   CHILD_FILTER_PARAM,
   ResolvedCategory,
+  categoryBreadcrumbs,
   categoryPath,
   childrenFromFilter,
   parseChildFilter,
@@ -30,18 +31,6 @@ function slugsKey(params: PageProps["params"]) {
 
 function deepestCategory(resolved: ResolvedCategory) {
   return resolved.childCategory ?? resolved.subCategory ?? resolved.category;
-}
-
-function categoryBreadcrumbs(resolved: ResolvedCategory) {
-  const { category, subCategory, childCategory } = resolved;
-  return [
-    category && { name: category.name, href: categoryPath(category.seoSlug) },
-    subCategory && { name: subCategory.name, href: categoryPath(category?.seoSlug, subCategory.seoSlug) },
-    childCategory && {
-      name: childCategory.name,
-      href: categoryPath(category?.seoSlug, subCategory?.seoSlug, childCategory.seoSlug),
-    },
-  ].filter((crumb): crumb is { name: string; href: string } => !!crumb);
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -89,26 +78,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function BreadcrumbSchema({ breadcrumbs }: { breadcrumbs: { name: string; href: string }[] }) {
-  const siteURL = process.env.NEXT_PUBLIC_PROD_URL;
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [{ name: "Home", href: "/" }, ...breadcrumbs].map((crumb, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: crumb.name,
-      item: `${siteURL}${crumb.href === "/" ? "" : crumb.href}`,
-    })),
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
-}
-
 export default async function Page({ params, searchParams }: PageProps) {
   const page = await loadCategoryPage(slugsKey(params));
   if (page.status === "not-found") notFound();
@@ -127,7 +96,6 @@ export default async function Page({ params, searchParams }: PageProps) {
 
   return (
     <div className="bg-white">
-      {breadcrumbs.length > 0 && <BreadcrumbSchema breadcrumbs={breadcrumbs} />}
       <ProductsList
         initialH1Tag={node?.h1Tag || node?.name || DEFAULT_H1}
         categoryId={category?._id}

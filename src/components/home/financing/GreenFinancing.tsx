@@ -12,7 +12,7 @@ export default function GreenFinancing() {
         <h2 className="
         w-full
         text-brown
-        max-w-[354px]
+        max-w-[700px]
         text-[28px]
         lg:text-[43px]
         leading-[36px]
@@ -23,7 +23,7 @@ export default function GreenFinancing() {
         mb-[24px]
         sm:mb-[32px]
       ">
-          Green Financing
+          Green Construction Financing
         </h2>
 
         {/* CONTENT */}
@@ -46,7 +46,7 @@ export default function GreenFinancing() {
             {/* Text */}
             <div className="flex flex-col gap-[16px] sm:gap-[20px] lg:gap-[20px]">
               <p className="text-[16px] xs:text-[18px] sm:text-[20px] lg:text-[24px] leading-[22px] xs:leading-[26px] sm:leading-[28px] lg:leading-[30px] text-brown">
-                Access tailored financing solutions designed specifically for eco-friendly construction. Our green financing program empowers you to invest in certified sustainable materials while maintaining cost efficiency and project stability.
+                Access tailored financing solutions designed specifically for eco-friendly construction. Our green financing program helps you buy certified sustainable building materials while maintaining cost efficiency and project stability.
               </p>
               
               <p className="text-[16px] xs:text-[18px] sm:text-[20px] lg:text-[24px] leading-[22px] xs:leading-[26px] sm:leading-[28px] lg:leading-[30px] text-brown">

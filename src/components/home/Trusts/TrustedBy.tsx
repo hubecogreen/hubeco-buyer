@@ -80,7 +80,7 @@ export default function TrustedBy() {
   "
 >
   <h2 className="text-center text-[28px] lg:text-[43px]  text-[#3d3528] mb-10 lg:mb-[54px]">
-    Trusted by 50+ Brands
+    Trusted by 50+ Green Material Brands
   </h2>
 
   <div

@@ -57,7 +57,7 @@ const CallToActionSection: React.FC = () => {
                   max-[390px]:leading-[1.3em]
                "
             >
-               Designed for Developers, Architects & Home Owners
+               Eco-Friendly Materials for Developers, Architects & Home Owners
             </h2>
 
             {/* Subtitle */}
@@ -75,7 +75,7 @@ const CallToActionSection: React.FC = () => {
                   max-[490px]:px-4
                "
             >
-               Get access to verified materials, instant quotations and <br className="hidden md:block" />measurable impact
+               Get access to verified green Building materials, instant quotations and <br className="hidden md:block" />measurable impact
                all through one simple platform
             </p>
 
@@ -105,7 +105,7 @@ const CallToActionSection: React.FC = () => {
       max-[390px]:text-[14px]
    "
                   onPress={() => router.push('/products')}
-                  title="Request for Pricing"
+                  title="Request Pricing"
                />
 
                <a

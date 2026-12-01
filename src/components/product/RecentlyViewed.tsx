@@ -8,7 +8,8 @@ import useRefreshToken from '../hooks/useRefreshToken';
 import * as getEndpoint from "../../network/EndPoints";
 import useApi from '../Fetcher/useAPI';
 // import { CircularProgress } from '@chakra-ui/react';
-import store from '@/reduxStore';
+import { useSelector } from 'react-redux';
+import type { RootState } from '@/reduxStore';
 import ProductCard from './RecentViewCard';
 import { setCookie } from "cookies-next";
 
@@ -22,7 +23,8 @@ export default function RecentlyViewed() {
     const [minQty, setMinQty] = useState<number>(1);
     const [maxQty, setMaxQty] = useState<number>(1);
     const [quantity, setQuantity] = useState(minQty);
-    const recentProducts=store.getState().user.recentProducts;
+    // useSelector (not store.getState) so the list updates once saved state is restored
+    const recentProducts = useSelector((state: RootState) => state.user.recentProducts) as any[];
 
 
   const handleCartApiError = async (err: any, id: any) => {
@@ -78,6 +80,9 @@ export default function RecentlyViewed() {
         }
       };
 
+    // Nothing viewed yet: no empty "Recently Viewed" heading
+    if (!recentProducts?.length) return null;
+
     return (
     <div className="bg-cream  block w-full  md:py-12 py-8 px-4 ">
             <p className="md:text-[30px] text-brown font-bold text-md mb-4">
@@ -85,7 +90,7 @@ export default function RecentlyViewed() {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {recentProducts && recentProducts?.map((product: any) => (
-                <ProductCard key={product?.id} product={product}/>
+                <ProductCard key={product?._id} product={product}/>
               ))}
             </div>
           </div>

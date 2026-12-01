@@ -19,6 +19,7 @@ import { CircularProgress } from "@chakra-ui/react";
 import { getCookie, setCookie } from "cookies-next";
 import { saveWishlist } from "@/reduxStore/slices/userSlice";
 import { normalizePath } from "@/lib/utils";
+import { addToCartAsGuest } from "@/lib/pendingCart";
 
 interface ProductCardProps {
   product: any;
@@ -136,6 +137,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
   };
 
   const addToCart = async (id?: any) => {
+    // Guest: keep the item and continue after login (see lib/pendingCart.ts)
+    if (!getCookie("token")) {
+      addToCartAsGuest(id, quantity, router, (m) => toast(m));
+      return;
+    }
     const payloadData = {
       product: id,
       quantity: quantity,

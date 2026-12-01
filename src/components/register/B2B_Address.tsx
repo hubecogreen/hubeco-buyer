@@ -627,8 +627,7 @@ setCitiesData(result?.data)
         id="terms"
         onCheckedChange={(e: any) => setChecked(e)}
         checked={checked}
-        color="#A92449"
-        className="accent-[#A92449]" // Tailwind for accent color
+        className="border-primary data-[state=unchecked]:border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-white"
       />
       <label
         htmlFor="terms"

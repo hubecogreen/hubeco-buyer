@@ -22,6 +22,7 @@ import { setCookie, getCookie } from "cookies-next";
 import { normalizePath } from "@/lib/utils";
 
 import SubmitEnquiryModal from "@/components/modals/SubmitEnquiryModal";
+import { addToCartAsGuest } from "@/lib/pendingCart";
 
 
 const ProductCard = ({
@@ -188,9 +189,9 @@ const ProductCard = ({
   };
 
   const addToCart = async (id?: any) => {
-    // If user is not authenticated, navigate to login instead of showing button loader
-    if (!token) {
-      router.push("/login");
+    // Guest: keep the item and continue after login (see lib/pendingCart.ts)
+    if (!getCookie("token")) {
+      addToCartAsGuest(id, quantity, router, (m) => toast(m));
       return;
     }
 

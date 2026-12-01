@@ -13,8 +13,9 @@ import useApi from "../Fetcher/useAPI";
 import store from "@/reduxStore";
 import { useDispatch } from "react-redux";
 import { saveWishlist } from "@/reduxStore/slices/userSlice";
-import { setCookie } from "cookies-next";
+import { getCookie, setCookie } from "cookies-next";
 import { normalizePath } from "@/lib/utils";
+import { addToCartAsGuest } from "@/lib/pendingCart";
 
 const RecentViewCard = ({
   product,
@@ -118,6 +119,11 @@ const RecentViewCard = ({
   };
 
   const addToCart = async (id?: any) => {
+    // Guest: keep the item and continue after login (see lib/pendingCart.ts)
+    if (!getCookie("token")) {
+      addToCartAsGuest(id, quantity, router, (m) => toast(m));
+      return;
+    }
     const payloadData = {
       product: id,
       quantity: quantity,

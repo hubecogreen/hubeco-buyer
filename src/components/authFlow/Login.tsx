@@ -27,6 +27,7 @@ import LottieWrapper from "../LottieWrapper";
 import animationData from '../../../public/animations/verfiyemailpending.json'
 import { IoIosClose } from "react-icons/io";
 import Link from "next/link";
+import { safeRedirectPath } from "@/lib/pendingCart";
 
 const schema = yup.object({
   mobile: yup
@@ -158,7 +159,7 @@ const Login:React.FC<LoginProps> = ({mobile,onPress,fromPage,resetPass}) => {
               setCookie('token',result?.data?.token)
               setCookie('refreshToken',result?.data?.refreshToken?.token)
               getBuyer(result?.data?.token)
-              router.push('/')
+              router.push(safeRedirectPath(urlParams.get('redirect')))
               toast.success("Logged In Successfully",{iconTheme: {
                 primary: '#439787',
                 secondary: '#FFFAEE',
@@ -207,7 +208,7 @@ setIsLoading(false)
               setCookie('token',result?.data?.token)
               setCookie('refreshToken',result?.data?.refreshToken?.token)
               getBuyer(result?.data?.token)
-              router.push('/')
+              router.push(safeRedirectPath(urlParams.get('redirect')))
             }
          
         }

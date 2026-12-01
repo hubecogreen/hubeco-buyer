@@ -15,6 +15,7 @@ import "react-toastify/dist/ReactToastify.css";
 import useClient from "../hooks/useClient";
 import { useEffect, useState } from "react";
 import BottomNavigation from "@/components/navigation/BottomNavigation";
+import PendingCartSync from "@/components/cart/PendingCartSync";
 
 // The enquiry form (react-hook-form + yup) is only needed once it is opened.
 const SubmitEnquiryModal = dynamic(() => import("../modals/SubmitEnquiryModal"), {
@@ -33,7 +34,8 @@ const MainLayout = ({
 }) => {
   const [showEnquiryModal, setShowEnquiryModal] = useState(false);
   const [boqMode, setBoqMode] = useState(false);
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
   const openEnquiryModal = () => {
     setBoqMode(false);
@@ -83,9 +85,13 @@ const MainLayout = ({
             <Header onSubmitEnquiry={openEnquiryModal} />
             <div className="mt-[79px] bg-cream">
               <NetworkStatusToast />
-              <PrivateRoute>
-                {isHome ? children : <ChakraShell>{children}</ChakraShell>}
-              </PrivateRoute>
+              <PendingCartSync />
+              {/* Page crashes show the error screen here, so header and footer stay; cleared on navigation */}
+              <ErrorBoundary resetKey={pathname}>
+                <PrivateRoute>
+                  {isHome ? children : <ChakraShell>{children}</ChakraShell>}
+                </PrivateRoute>
+              </ErrorBoundary>
             </div>
             <BottomNavigation onSubmitEnquiry={openEnquiryModal} />
             {showEnquiryModal && (

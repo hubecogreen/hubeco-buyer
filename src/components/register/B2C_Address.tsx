@@ -646,7 +646,7 @@ const B2CAddress: React.FC<AddressFormProps> = ({
             id="terms"
             onCheckedChange={(e: any) => setChecked(e)}
             checked={checked}
-            className="accent-[#A92449]"
+            className="border-primary data-[state=unchecked]:border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-white"
           />
           <label
             htmlFor="terms"

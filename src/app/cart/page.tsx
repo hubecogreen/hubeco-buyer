@@ -36,12 +36,17 @@ import { saveCart, saveCartCount } from "@/reduxStore/slices/userSlice";
 import { Skeleton } from "@/components/ui/skeleton";
 import CartLoadingSkeleton from "./components/CartLoadingSkeleton.";
 import { apiErrorText } from "@/lib/apiErrorText";
+import { SHIPPING_AT_DELIVERY_TEXT, isShippingAtDelivery } from "@/lib/shippingNote";
 
 const Cart = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const { callApi } = useApi();
   const { refreshTokens } = useRefreshToken();
   const [cartData, setCartData] = useState<any>([]);
+  // products whose shipping is not charged in the app (added at delivery); never inferred from a 0 amount
+  const shippingAtDeliveryItems = Array.isArray(cartData) ? cartData.filter((i: any) => isShippingAtDelivery(i?.product?.productId?.shippingIncluded)) : [];
+  const allShippingAtDelivery = Array.isArray(cartData) && cartData.length > 0 && shippingAtDeliveryItems.length === cartData.length;
+  const someShippingAtDelivery = shippingAtDeliveryItems.length > 0 && !allShippingAtDelivery;
   const [cost, setCost] = useState<any>({});
   const [open, setOpen] = useState(false);
   const [clearCartLoading, setClearCartLoading] = useState(false);
@@ -614,7 +619,9 @@ const Cart = () => {
                           <div className="flex justify-between items-center mb-4">
                             <p>Delivery Charges</p>
                             <p>
-                              {addresses.length > 0 ? (
+                              {allShippingAtDelivery ? (
+                                <span className="text-brown">-</span>
+                              ) : addresses.length > 0 ? (
                                 cost?.deliveryCharges > 0 ? (
                                   <span className="">
                                     <span
@@ -634,6 +641,14 @@ const Cart = () => {
                               )}
                             </p>
                           </div>
+                          {allShippingAtDelivery && (
+                            <p className="text-xs text-secondary -mt-2 mb-4 w-[200px]">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                          )}
+                          {someShippingAtDelivery && (
+                            <p className="text-xs text-brown -mt-2 mb-4">
+                              Shipping for some items is payable by buyer during dispatch
+                            </p>
+                          )}
                           <div className="flex justify-between items-center mb-1">
                             <p>Taxes</p>
                             {Number(cost?.taxes) ? (

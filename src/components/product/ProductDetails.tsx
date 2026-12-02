@@ -19,6 +19,7 @@ import { CiBookmark } from "react-icons/ci";
 import { FiFileText } from "react-icons/fi";
 import { IoCloseCircleSharp } from "react-icons/io5";
 import { MdOutlineLocalShipping } from "react-icons/md";
+import { SHIPPING_AT_DELIVERY_TEXT, isShippingAtDelivery } from "@/lib/shippingNote";
 import { TbMapPin2 } from "react-icons/tb";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -1644,6 +1645,9 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                   <></>
                 )}
                 {/* Shipping Date End */}
+                {isShippingAtDelivery(totalProduct?.shippingIncluded) && (
+                  <p className="text-sm text-brown mt-3">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                )}
 
                 {/* POLICIES */}
                 <div className=" md:flex gap-6">

@@ -50,6 +50,7 @@ import BillingAdd from "@/components/checkout/BillingAdd";
 import { CircularProgress } from "@chakra-ui/react";
 import useClient from "@/components/hooks/useClient";
 import { normalizePath } from "@/lib/utils";
+import { SHIPPING_AT_DELIVERY_TEXT, isShippingAtDelivery } from "@/lib/shippingNote";
 
 const validationSchema = yup.object().shape({
   firstName: yup
@@ -210,6 +211,10 @@ const Checkout = () => {
   const [statesData, setStatesData] = useState<any>([]);
   const [citiesData, setCitiesData] = useState<any>([]);
   const [cartData, setCartData] = useState([]);
+  // products whose shipping is not charged in the app (added at delivery); never inferred from a 0 amount
+  const shippingAtDeliveryItems = Array.isArray(cartData) ? cartData.filter((i: any) => isShippingAtDelivery(i?.product?.productId?.shippingIncluded)) : [];
+  const allShippingAtDelivery = Array.isArray(cartData) && cartData.length > 0 && shippingAtDeliveryItems.length === cartData.length;
+  const someShippingAtDelivery = shippingAtDeliveryItems.length > 0 && !allShippingAtDelivery;
   const [cost, setCost] = useState<any>({});
   const [open, setOpen] = useState(false);
   const [clearCartLoading, setClearCartLoading] = useState(false);
@@ -1508,7 +1513,7 @@ const Checkout = () => {
           </div>
         </div>
         {/* Right Column: Order Summary */}
-        <div className="p-6 bg-[#F4F4F4] h-fit">
+        <div className="p-6 bg-cream border-2 border-gray-200 h-fit">
           <h2 className="text-lg font-semibold mb-4">Order Summary</h2>
           {cartLoad ? (
             <>
@@ -1648,7 +1653,12 @@ const Checkout = () => {
                 {/* {cost?.deliveryCharges && ( */}
                 <div className="flex justify-between mb-2">
                   <p>Delivery Charges</p>
-                  <p className="text-brown font-semibold text-md flex item-center justify-start">
+                  {allShippingAtDelivery ? (
+                    <p className="text-brown font-semibold text-md">-</p>
+                  ) : cost?.deliveryCharges === 0 ? (
+                    <p className="text-[#009886] font-semibold text-md">Free</p>
+                  ) : (
+                    <p className="text-brown font-semibold text-md flex item-center justify-start">
                   <span className="text-brown text-lg font-normal font-mono mr-[5px]">
 
                       {" "}
@@ -1656,7 +1666,14 @@ const Checkout = () => {
                     </span>{" "}
                     {formatCurrencyInIndianStyle(cost?.deliveryCharges)}
                   </p>
+                  )}
                 </div>
+                {allShippingAtDelivery && (
+                  <p className="text-xs text-brown -mt-1 mb-2">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                )}
+                {someShippingAtDelivery && (
+                  <p className="text-xs text-brown -mt-1 mb-2">Shipping for some items is payable by buyer during dispatch</p>
+                )}
                 {/* )} */}
                 {cost?.taxes && (
                   <div className="flex justify-between mb-2">

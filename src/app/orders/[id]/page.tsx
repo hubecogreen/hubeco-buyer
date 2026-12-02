@@ -28,6 +28,7 @@ import useClient from "@/components/hooks/useClient";
 import useGetBuyer from "@/components/hooks/useGetBuyer";
 import { normalizePath } from "@/lib/utils";
 import { orderPaymentGateway } from "@/lib/paymentGateway";
+import { SHIPPING_AT_DELIVERY_TEXT, isShippingAtDelivery } from "@/lib/shippingNote";
 
 export default function OrdersPage({ params }: any) {
   const id = params?.id;
@@ -796,7 +797,10 @@ export default function OrdersPage({ params }: any) {
                           <p className="text-md text-brown font-regular">
                             Delivery Charges
                           </p>
-                          <p className="text-md text-brown font-normal ruby">
+                          {isShippingAtDelivery(selectedOrder?.item?.shippingIncluded) ? (
+<p className="text-md text-brown font-normal">-</p>
+) : (
+<p className="text-md text-brown font-normal ruby">
                             <span className="text-brown text-lg font-normal font-mono">
                               {" "}
                               ₹
@@ -805,7 +809,11 @@ export default function OrdersPage({ params }: any) {
                               selectedOrder?.item?.deliveryCharges
                             )}
                           </p>
+)}
                         </div>
+                        {isShippingAtDelivery(selectedOrder?.item?.shippingIncluded) && (
+                          <p className="text-xs text-brown">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                        )}
                         <div className="flex justify-between items-center mt-2">
                           <p className="text-md text-brown font-regular">
                             Total
@@ -867,7 +875,10 @@ export default function OrdersPage({ params }: any) {
                           <p className="text-md text-brown font-regular">
                             Delivery Charges
                           </p>
-                          <p className="text-md text-brown font-normal ruby">
+                          {(orderData?.cartId?.items || []).length > 0 && (orderData?.cartId?.items || []).every((i: any) => isShippingAtDelivery(i?.shippingIncluded)) ? (
+<p className="text-md text-brown font-normal">-</p>
+) : (
+<p className="text-md text-brown font-normal ruby">
                             <span className="text-brown text-lg font-mono font-normal">
                               {" "}
                               ₹
@@ -876,7 +887,11 @@ export default function OrdersPage({ params }: any) {
                               orderData?.cartId?.cost?.deliveryCharges
                             )}
                           </p>
+)}
                         </div>
+                        {(orderData?.cartId?.items || []).length > 0 && (orderData?.cartId?.items || []).every((i: any) => isShippingAtDelivery(i?.shippingIncluded)) && (
+                          <p className="text-xs text-brown">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                        )}
                         <div>
                           <div className="flex justify-between items-center mt-2">
                             <p className="text-md text-brown font-regular">

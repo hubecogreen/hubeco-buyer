@@ -503,7 +503,7 @@ const Cart = () => {
                       onClick={() => setOpenShipping(!openShipping)}
                     >
                       <h2 className="text-brown flex justify-between items-center font-semibold text-lg">
-                        Calculate Shipping
+                        {allShippingAtDelivery ? "Shipping Address" : "Calculate Shipping"}
                       </h2>
                       <div className="transition-all duration-300">
                         {openShipping ? <IoIosArrowUp /> : <IoIosArrowDown />}
@@ -642,11 +642,11 @@ const Cart = () => {
                             </p>
                           </div>
                           {allShippingAtDelivery && (
-                            <p className="text-xs text-secondary -mt-2 mb-4 w-[200px]">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                            <p className="text-xs text-secondary -mt-2 mb-4 w-[220px]">{SHIPPING_AT_DELIVERY_TEXT}</p>
                           )}
                           {someShippingAtDelivery && (
-                            <p className="text-xs text-brown -mt-2 mb-4">
-                              Shipping for some items is payable by buyer during dispatch
+                            <p className="text-xs text-secondary w-[220px] -mt-2 mb-4">
+                              {SHIPPING_AT_DELIVERY_TEXT}
                             </p>
                           )}
                           <div className="flex justify-between items-center mb-1">

@@ -1669,7 +1669,7 @@ const Checkout = () => {
                   )}
                 </div>
                 {allShippingAtDelivery && (
-                  <p className="text-xs text-brown -mt-1 mb-2">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                  <p className="text-xs text-secondary -mt-1 mb-2">{SHIPPING_AT_DELIVERY_TEXT}</p>
                 )}
                 {someShippingAtDelivery && (
                   <p className="text-xs text-brown -mt-1 mb-2">Shipping for some items is payable by buyer during dispatch</p>

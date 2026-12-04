@@ -3,6 +3,7 @@ import HeroSection from "@/components/home/hero/heroSection";
 import GreenFinancing from "./financing/GreenFinancing";
 import CategoryList from "../categories/CategoryList";
 import HomeFaq from "./faq/HomeFaq";
+import StoreBanner from "./StoreBanner";
 
 const TrustedBy = dynamic(() => import("./Trusts/TrustedBy"), {
   loading: () => <div className="min-h-[180px]" />,
@@ -41,6 +42,8 @@ const HomePage = () => {
       <div className="banner-section mx-auto md:h-full ">
         <HeroSection />
       </div>
+
+      <StoreBanner />
 
       <div className="category-section mx-auto">
         <CategoryList />

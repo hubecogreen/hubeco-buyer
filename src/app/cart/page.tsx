@@ -646,7 +646,7 @@ const Cart = () => {
                           )}
                           {someShippingAtDelivery && (
                             <p className="text-xs text-secondary w-[220px] -mt-2 mb-4">
-                              {SHIPPING_AT_DELIVERY_TEXT}
+                             Delivery charges will be payable by the buyer at the time of dispatch.
                             </p>
                           )}
                           <div className="flex justify-between items-center mb-1">

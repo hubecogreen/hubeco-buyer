@@ -1,6 +1,8 @@
 // Cart items a guest added before logging in. Saved in the browser and moved to the
 // real (server) cart right after login, by PendingCartSync in MainLayout.
 
+import { setCookie } from "cookies-next";
+
 const KEY = "pendingCart";
 
 export type PendingCartItem = { product: string; quantity: number };
@@ -49,6 +51,8 @@ export function addToCartAsGuest(
   notify?: (message: string) => void
 ) {
   savePendingCartItem(product, quantity);
+  // Header badge reads this cookie; the server cart replaces it after login.
+  setCookie("CartCount", readPendingCart().length);
   notify?.("Please login to continue. Your item has been saved to the cart.");
   router.push(`/login?redirect=${encodeURIComponent("/cart")}`);
 }

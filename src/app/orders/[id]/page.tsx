@@ -1004,23 +1004,57 @@ export default function OrdersPage({ params }: any) {
               {/* Refund Intitae  Section Start */}
               {selectedOrder && selectedOrder?.refundDetails && (
                 <div className="w-full my-4 p-3 bg-[#F4F4F4] py-8 px-4 rounded ">
-                  <p className="text-md text-[#EDA740] font-semibold">
-                    Refund Processed
-                    <span className="ml-2 text-brown font-medium cursor-pointer">
-                      (Refund ID :{" "}
-                      {selectedOrder?.refundDetails?.mihpayid
-                        ? `${selectedOrder?.refundDetails?.mihpayid}`
-                        : selectedOrder?.refundDetails?.txnNumber
-                        ? `${selectedOrder?.refundDetails?.txnNumber}`
-                        : ""}{" "}
-                      )
-                    </span>
+                  {/* request_id is the gateway's refund id (mihpayid is the payment id); txnNumber is for offline refunds */}
+                  <p
+                    className={`text-md font-semibold ${
+                      selectedOrder?.status === "refund_completed"
+                        ? "text-green-600"
+                        : "text-[#EDA740]"
+                    }`}
+                  >
+                    {selectedOrder?.status === "refund_completed"
+                      ? "Refund Completed"
+                      : "Refund Processed"}
+                    {(selectedOrder?.refundDetails?.request_id ||
+                      selectedOrder?.refundDetails?.txnNumber) && (
+                      <span className="ml-2 text-brown font-medium">
+                        (Refund ID :{" "}
+                        {selectedOrder?.refundDetails?.request_id ||
+                          selectedOrder?.refundDetails?.txnNumber}
+                        )
+                      </span>
+                    )}
                   </p>
-                  <p className="text-sm text-brown font-regular mt-4">
-                    Your refund is being processed. It should reflect in your
-                    bank account within 4-7 business days (excluding bank
-                    holidays)
-                  </p>
+                  {selectedOrder?.status === "refund_completed" ? (
+                    <>
+                      {/* saved by the backend when the gateway confirms the refund */}
+                      <div className="text-sm text-brown mt-4 space-y-1">
+                        {[
+                          ["Refund Amount", selectedOrder?.refundDetails?.refundDetails?.refundAmount],
+                          ["Refund Date", selectedOrder?.refundDetails?.refundDetails?.refundDate],
+                          ["Bank Reference Number", selectedOrder?.refundDetails?.refundDetails?.bankRefNum],
+                          ["Payment Method", selectedOrder?.refundDetails?.refundDetails?.paymentMethod],
+                        ]
+                          .filter(([, value]) => value)
+                          .map(([label, value]) => (
+                            <p key={label}>
+                              <span className="font-semibold">{label}:</span> {value}
+                            </p>
+                          ))}
+                      </div>
+                      <p className="text-sm text-brown font-regular mt-4">
+                        Your refund has been credited to your original payment
+                        method. If you don&apos;t see it, please contact your
+                        bank with the bank reference number.
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-brown font-regular mt-4">
+                      Your refund is being processed. It should reflect in your
+                      bank account within 4-7 business days (excluding bank
+                      holidays)
+                    </p>
+                  )}
                 </div>
               )}
 

@@ -54,6 +54,15 @@
 .trustIcon svg { display: block; width: 66%; height: 66%; }
 .trust li:nth-child(n+3) .trustIcon { background: var(--red); color: white; }
 .cards { left: 32.6cqw; right: 2.6cqw; top: 8.8cqw; height: 24.4cqw; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1cqw; }
+.carouselCards { display: block; position: absolute; }
+.carouselCards :global(.swiper) { width: 100%; height: 100%; }
+.carouselCards :global(.swiper-wrapper) { align-items: stretch; }
+.carouselCards :global(.swiper-slide) { display: flex; height: 100%; }
+.carouselCards .card { width: 100%; border: 1px solid rgba(12, 42, 48, .07); box-shadow: 0 1px 4px rgba(12, 42, 48, .025); }
+.carouselArrow { position: absolute; z-index: 3; top: 50%; display: grid; width: 2.8cqw; height: 2.8cqw; place-items: center; padding: 0; border: 1px solid #0c2a3024; border-radius: 50%; background: var(--paper); box-shadow: 0 3px 12px #0c2a3033; color: var(--teal-dark); cursor: pointer; transform: translateY(-50%); }
+.carouselArrow svg { width: 60%; height: 60%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; }
+.carouselPrev { left: -.7cqw; }
+.carouselNext { right: -.7cqw; }
 .card { display: flex; min-width: 0; height: 100%; flex-direction: column; padding: 1cqw; border-radius: 1.5cqw; background: var(--paper); color: var(--ink); box-shadow: 0 22px 38px rgba(55, 0, 24, .3), 0 7px 16px rgba(12, 42, 48, .14); transition: transform 200ms ease; }
 .card:hover { transform: translateY(-.4cqw); }
 .ribbon { display: inline-flex; flex: none; align-self: flex-start; align-items: center; gap: .4cqw; height: 1.9cqw; padding: 0 .9cqw; border-radius: 999px; background: var(--red); color: white; white-space: nowrap; font-size: .78cqw; font-weight: 600; }
@@ -123,6 +132,10 @@
   .trust li { height: 56px; padding: 0 14px; gap: 8px; font-size: 12px; }
   .trustIcon { width: 28px; height: 28px; font-size: 17px; }
   .cards { grid-column: 1 / -1; height: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .carouselCards { display: block; height: 250px; }
+  .carouselArrow { width: 30px; height: 30px; }
+  .carouselPrev { left: -8px; }
+  .carouselNext { right: -8px; }
   .card { height: auto; min-height: 230px; padding: 10px; border-radius: 14px; }
   .ribbon { height: 20px; padding: 0 9px; gap: 4px; font-size: 9.5px; }
   .ribbon svg { width: 12px; height: 12px; }
@@ -195,6 +208,7 @@
   .trust li { height: 46px; padding: 0 12px; gap: 7px; font-size: 11px; }
   .trustIcon { width: 24px; height: 24px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .carouselCards { display: block; height: 220px; }
   .card { min-height: 220px; padding: 8px; border-radius: 12px; }
   .ribbon { height: 15px; padding: 0 7px; gap: 3px; font-size: 8px; }
   .ribbon svg { width: 10px; height: 10px; }

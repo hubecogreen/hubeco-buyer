@@ -1,9 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, type FormEvent, useState } from "react";
+import { useEffect, type FormEvent, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { getCookie, setCookie } from "cookies-next";
+import toast from "react-hot-toast";
 import { normalizePath } from "@/lib/utils";
 import useApi from "../Fetcher/useAPI";
+import useRefreshToken from "../hooks/useRefreshToken";
+import { addToCartAsGuest } from "@/lib/pendingCart";
+import getEndpoint from "@/network/EndPoints";
+import * as Webservices from "@/network/WebServices";
+import { storeBannerApiBaseUrl, storeBannerVendorSlug } from "@/network/StoreBannerConfig";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay } from "swiper/modules";
+import type { Swiper as SwiperInstance } from "swiper";
+import "swiper/css";
 import styles from "./StoreBanner.module.css";
 
 interface BannerProduct {
@@ -63,38 +75,37 @@ function TrustIcon({ kind }: { kind: "shield" | "clock" | "badge" | "leaf" }) {
 
 export default function StoreBanner() {
   const { callApi } = useApi();
+  const router = useRouter();
+  const { refreshTokens } = useRefreshToken();
+  const productSwiper = useRef<SwiperInstance | null>(null);
   const [products, setProducts] = useState<BannerProduct[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [added, setAdded] = useState<string | null>(null);
+  const [loadingCartProduct, setLoadingCartProduct] = useState<string | null>(null);
   const [pin, setPin] = useState("");
   const [hasCheckedPin, setHasCheckedPin] = useState(false);
   const [deliveryAvailable, setDeliveryAvailable] = useState(false);
   const [checkingPin, setCheckingPin] = useState(false);
-  const assetURL = (process.env.NEXT_PUBLIC_ASSET_URL || "https://assets.hubeco.market")
-    .replace("assets-uat.hubeco.market", "assets.hubeco.market");
+  const assetURL = process.env.NEXT_PUBLIC_ASSET_URL || "https://assets-uat.hubeco.market";
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadVendorProducts() {
-      const query = new URLSearchParams({
-        vendorIdOrSlug: "indowud-nfc-pvt-ltd-1",
-        searchTerm: "",
-        limit: "12",
-        page: "1",
-      });
-
       try {
-        const response = await fetch(
-          `https://api.hubeco.market/products/shop/list?${query.toString()}`,
-          { headers: { Accept: "application/json" }, cache: "no-store" }
+        const productListEndpoint = new URLSearchParams({
+          vendorIdOrSlug: storeBannerVendorSlug,
+          searchTerm: "",
+          limit: "12",
+          page: "1",
+        });
+        const response = await Webservices.callGetApiWithBase(
+          storeBannerApiBaseUrl,
+          `${getEndpoint.PRODUCTSLIST}?${productListEndpoint.toString()}`
         );
-        if (!response.ok) throw new Error(`Product request failed: ${response.status}`);
-        const payload = await response.json();
         if (isMounted) {
-          setProducts(Array.isArray(payload?.data) ? payload.data : []);
+          setProducts(Array.isArray(response?.data?.data) ? response.data.data : []);
         }
       } catch {
         if (isMounted) {
@@ -141,6 +152,114 @@ export default function StoreBanner() {
     }
   }
 
+  async function addProductToCart(
+    product: BannerProduct,
+    quantity: number,
+    productKey: string,
+    retryAuth = true
+  ) {
+    const variantId = product.variantId;
+    if (!variantId) {
+      toast.error("This product is not available to add to cart.");
+      return;
+    }
+
+    if (!getCookie("token")) {
+      addToCartAsGuest(variantId, quantity, router, (message) => toast(message));
+      return;
+    }
+
+    setLoadingCartProduct(productKey);
+    try {
+      const result = (await callApi(getEndpoint.ADDTOCART, "POST", {
+        product: variantId,
+        quantity,
+      })) as any;
+
+      if (result?.data == null) {
+        const response = result?.errorData?.response;
+        if (response?.status === 401) {
+          if (retryAuth) {
+            await refreshTokens();
+            if (getCookie("token")) await addProductToCart(product, quantity, productKey, false);
+          } else {
+            toast.error("Please sign in again to add this product.");
+          }
+        } else if (response?.status === 400 && response?.data?.message === "Item out of stock") {
+          toast.error("Out of Stock");
+        } else if (response?.status === 404) {
+          toast.error("Invalid Request");
+        } else {
+          toast.error(response?.data?.message || "Could not add this product to your cart.");
+        }
+        return;
+      }
+
+      setCookie("CartCount", result.data.items?.length ?? 0);
+      toast.success("Product Added to Cart Successfully", {
+        iconTheme: { primary: "#439787", secondary: "#FFFAEE" },
+        duration: 3000,
+      });
+      router.refresh();
+    } catch (error: any) {
+      const response = error?.response;
+      if (response?.status === 401) {
+        if (retryAuth) {
+          await refreshTokens();
+          if (getCookie("token")) await addProductToCart(product, quantity, productKey, false);
+        } else {
+          toast.error("Please sign in again to add this product.");
+        }
+      } else if (response?.status === 400 && response?.data?.message === "Item out of stock") {
+        toast.error("Out of Stock");
+      } else if (response?.status === 404) {
+        toast.error("Invalid Request");
+      } else {
+        toast.error(response?.data?.message || "Could not add this product to your cart.");
+      }
+    } finally {
+      setLoadingCartProduct(null);
+    }
+  }
+
+  function renderProductCard(product: BannerProduct, index: number) {
+    const productKey = product.variantId || product.productId || product.slug || `product-${index}`;
+    const name = product.fullName || product.productName || product.name || "Building material";
+    const minQuantity = 1;
+    const maxQuantity = Math.max(minQuantity, Number(product.maxBuyQty) || 99);
+    const quantity = quantities[productKey] ?? minQuantity;
+    const price = product.discountedPrice ?? product.platformPrice ?? product.mrp;
+    const unit = product.unitName || product.unit || product.measurementUnit;
+    const description = product.description
+      ?.replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;|&#160;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/\s+/g, " ")
+      .trim();
+    const image = product.image
+      ? normalizePath(`${assetURL}/${product.image}`)
+      : "/images/product-placeholder.webp";
+
+    return (
+      <article className={styles.card} key={productKey}>
+        <span className={styles.ribbon}><DeliveryIcon />Same-Day Delivery</span>
+        <div className={styles.productImage}><img src={image} alt={name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/product-placeholder.webp"; }} /></div>
+        <h3>{name}</h3>
+        {description && <p className={styles.description}>{description}</p>}
+        {price != null && <p className={styles.price}>₹ {Number(price).toLocaleString("en-IN")} {unit && <small>/ {unit}</small>}</p>}
+        {(product.packSize || product.size) && <p className={styles.size}>{product.packSize || product.size}</p>}
+        <div className={styles.buy}>
+          <div className={styles.quantity} aria-label={`Quantity for ${name}`}>
+            <button type="button" aria-label="Decrease quantity" onClick={() => setQuantities((current) => ({ ...current, [productKey]: Math.max(minQuantity, quantity - 1) }))}>−</button>
+            <span>{quantity}</span>
+            <button type="button" aria-label="Increase quantity" onClick={() => setQuantities((current) => ({ ...current, [productKey]: Math.min(maxQuantity, quantity + 1) }))}>+</button>
+          </div>
+          <button className={styles.addButton} type="button" disabled={loadingCartProduct === productKey} onClick={() => void addProductToCart(product, quantity, productKey)}><CartIcon />{loadingCartProduct === productKey ? "Adding…" : "Add to Cart"}</button>
+        </div>
+      </article>
+    );
+  }
+
   return (
     <section className={styles.section} aria-label="Same-day delivery in Pune">
       <div className={styles.poster}>
@@ -177,44 +296,38 @@ export default function StoreBanner() {
         {productsLoading ? (
           <div className={`${styles.cards} ${styles.productsMessage}`}>Loading products…</div>
         ) : products.length > 0 ? (
-          <div className={styles.cards}>
-            {products.slice(0, 4).map((product, index) => {
-              const productKey = product.variantId || product.productId || product.slug || `product-${index}`;
-              const name = product.fullName || product.productName || product.name || "Building material";
-              const minQuantity = 1;
-              const maxQuantity = Math.max(minQuantity, Number(product.maxBuyQty) || 99);
-              const quantity = quantities[productKey] ?? minQuantity;
-              const price = product.discountedPrice ?? product.platformPrice ?? product.mrp;
-              const unit = product.unitName || product.unit || product.measurementUnit;
-              const description = product.description
-                ?.replace(/<[^>]*>/g, " ")
-                .replace(/&nbsp;|&#160;/gi, " ")
-                .replace(/&amp;/gi, "&")
-                .replace(/\s+/g, " ")
-                .trim();
-              const image = product.image
-                ? normalizePath(`${assetURL}/${product.image}`)
-                : "/images/product-placeholder.webp";
-
-              return (
-                <article className={styles.card} key={productKey}>
-                    <span className={styles.ribbon}><DeliveryIcon />Same-Day Delivery</span>
-                    <div className={styles.productImage}><img src={image} alt={name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/product-placeholder.webp"; }} /></div>
-                    <h3>{name}</h3>
-                    {description && <p className={styles.description}>{description}</p>}
-                    {price != null && <p className={styles.price}>₹ {Number(price).toLocaleString("en-IN")} {unit && <small>/ {unit}</small>}</p>}
-                    {(product.packSize || product.size) && <p className={styles.size}>{product.packSize || product.size}</p>}
-                    <div className={styles.buy}>
-                      <div className={styles.quantity} aria-label={`Quantity for ${name}`}>
-                        <button type="button" aria-label="Decrease quantity" onClick={() => setQuantities((current) => ({ ...current, [productKey]: Math.max(minQuantity, quantity - 1) }))}>−</button>
-                        <span>{quantity}</span>
-                        <button type="button" aria-label="Increase quantity" onClick={() => setQuantities((current) => ({ ...current, [productKey]: Math.min(maxQuantity, quantity + 1) }))}>+</button>
-                      </div>
-                      <button className={`${styles.addButton} ${added === productKey ? styles.added : ""}`} type="button" onClick={() => { setAdded(productKey); window.setTimeout(() => setAdded((current) => current === productKey ? null : current), 1600); }}><CartIcon />{added === productKey ? `Added ${quantity}` : "Add to Cart"}</button>
-                    </div>
-                </article>
-              );
-            })}
+          <div className={`${styles.cards} ${products.length > 4 ? styles.carouselCards : ""}`}>
+            {products.length > 4 ? (
+              <>
+                <Swiper
+                  modules={[Autoplay]}
+                  onSwiper={(swiper) => { productSwiper.current = swiper; }}
+                  slidesPerView={4}
+                  slidesPerGroup={1}
+                  spaceBetween={14}
+                  loop
+                  speed={800}
+                  autoplay={{ delay: 2500, disableOnInteraction: false, pauseOnMouseEnter: true }}
+                  breakpoints={{
+                    0: { slidesPerView: 2, spaceBetween: 8 },
+                    721: { slidesPerView: 4, spaceBetween: 12 },
+                    1101: { slidesPerView: 4, spaceBetween: 14 },
+                  }}
+                >
+                  {products.map((product, index) => (
+                    <SwiperSlide key={product.variantId || product.productId || product.slug || index}>
+                      {renderProductCard(product, index)}
+                    </SwiperSlide>
+                  ))}
+                </Swiper>
+                <button className={`${styles.carouselArrow} ${styles.carouselPrev}`} type="button" aria-label="Previous products" onClick={() => productSwiper.current?.slidePrev()}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                </button>
+                <button className={`${styles.carouselArrow} ${styles.carouselNext}`} type="button" aria-label="Next products" onClick={() => productSwiper.current?.slideNext()}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                </button>
+              </>
+            ) : products.slice(0, 4).map(renderProductCard)}
           </div>
         ) : (
           <div className={`${styles.cards} ${styles.productsMessage}`}>

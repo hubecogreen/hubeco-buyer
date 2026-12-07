@@ -28,6 +28,15 @@ export const callGetApi = (endPoint, token) => {
   });
 };
 
+export const callGetApiWithBase = (apiBaseUrl, endPoint, token) => {
+  return axios.get(apiBaseUrl.replace(/\/$/, "") + "/" + endPoint, {
+    headers: {
+      ...(token ? { Authorization: "Bearer " + token } : {}),
+      "Content-Type": "application/json",
+    },
+  });
+};
+
 export const callPutApi = (endPoint, data, token) => {
   return axios.put(baseURL + "/" + endPoint, data, {
     headers: {

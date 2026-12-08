@@ -7,4 +7,4 @@ const isUatApi = storeBannerApiBaseUrl.toLowerCase().includes("api-uat.hubeco.ma
 
 export const storeBannerVendorSlug =
   process.env.NEXT_PUBLIC_STORE_BANNER_VENDOR_SLUG ||
-  (isUatApi ? "spa-enterprises-2" : "indowud-nfc-pvt-ltd-1");
+  (isUatApi ? "ssrec" : "indowud-nfc-pvt-ltd-1");

@@ -224,12 +224,7 @@ const Cart = () => {
         // // console.log("cwvrbtn", result?.data);
         setShipErrors(result?.data?.errors);
         if (result?.data?.errors?.length > 0) {
-          toast.success("Please remove products which are not available.", {
-            iconTheme: {
-              primary: "#439787",
-              secondary: "#FFFAEE",
-            },
-          });
+          toast.error("Some products can't be delivered to this address. Please remove them to continue.");
           setEnableCheckout(false);
         } else {
           setEnableCheckout(true);

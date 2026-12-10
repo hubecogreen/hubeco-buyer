@@ -39,7 +39,8 @@ const HomePage = () => {
   return (
     <div className="bg-cream">
       {/* Optimize for Speed Index - Load everything immediately but efficiently */}
-      <div className="banner-section mx-auto md:h-full ">
+      {/* Keep the original home hero mounted so its functionality can be restored later. */}
+      <div className="hidden banner-section mx-auto md:h-full" aria-hidden="true">
         <HeroSection />
       </div>
 

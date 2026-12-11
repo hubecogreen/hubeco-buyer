@@ -349,7 +349,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
                     <></>
                   ) : (
                     <p className="text-xl text-[#01B6A3] font-bold">
-                      <span className="text-xl text-[#01B6A3] mr-1 font-mono font-normal">
+                      <span className="text-xl text-[#01B6A3] mr-1 font-['Inter',sans-serif]">
                         ₹
                       </span>
 

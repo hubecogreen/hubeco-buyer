@@ -86,7 +86,7 @@ const MainLayout = ({
         <RootProvider renderBeforeRehydrate={isHome}>
           <MeDetails>
             <Header onSubmitEnquiry={openEnquiryModal} />
-            <div className={`${showAppBanner ? "mt-[119px]" : "mt-[79px]"} bg-cream`}>
+            <div className={`${showAppBanner ? "mt-[119px] max-[639px]:mt-[162px]" : "mt-[79px] max-[639px]:mt-[122px]"} bg-cream`}>
               <NetworkStatusToast />
               <PendingCartSync />
               {/* Page crashes show the error screen here, so header and footer stay; cleared on navigation */}

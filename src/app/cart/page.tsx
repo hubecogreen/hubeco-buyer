@@ -579,7 +579,7 @@ const Cart = () => {
                             <p>Subtotal </p>
                             {Number(cost?.price - cost?.taxes) ? (
                               <p className="text-brown font-regular text-md">
-                                <span className="text-brown text-lg font-normal font-mono mr-[5px]">
+                                <span className="text-brown text-lg font-['Inter',sans-serif] mr-[5px]">
   {/* Content here */}
 
 

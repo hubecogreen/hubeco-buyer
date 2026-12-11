@@ -2,15 +2,19 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import GetQuoteSheet from "@/components/GetQuoteSheet";
 import GetQuotePopover from "@/components/GetQuotePopover";
 
 const WhatsAppWidget = () => {
+  const pathname = usePathname();
   const [isQuoteSheetOpen, setIsQuoteSheetOpen] = useState(false);
   const whatsappNumber = "919985544055"; // Replace with your number in international format (without +)
   const defaultMessage =
     "Hello, I would like to get a quote for sustainable building materials for my project. Please let me know the next steps to share my requirements.";
   const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaultMessage)}`;
+
+  if (pathname === "/") return null;
 
   const handleWidgetClick = () => {
     setIsQuoteSheetOpen(true);

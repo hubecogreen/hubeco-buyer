@@ -449,7 +449,7 @@ export default function StoreBanner() {
 
       <div className="relative z-10 bg-[#fffef8] text-[#102d32]">
         <div className="mx-auto grid max-w-[1440px] gap-5 px-4 py-6 sm:px-6 min-[1101px]:grid-cols-[auto_auto_1fr] min-[1101px]:items-center min-[1101px]:gap-8 min-[1101px]:px-5 min-[1101px]:py-[22px]">
-          <div className="flex flex-col gap-3 border-b border-[#dfe4e4] pb-4 min-[721px]:flex-row min-[721px]:items-center min-[721px]:gap-6 min-[1101px]:justify-between min-[1101px]:gap-4 min-[1101px]:border-b-0 min-[1101px]:border-r min-[1101px]:pb-0 min-[1101px]:pr-7">
+          <div className="flex min-w-0 flex-col gap-3 border-b border-[#dfe4e4] pb-4 min-[721px]:flex-row min-[721px]:items-center min-[721px]:gap-6 min-[1101px]:justify-between min-[1101px]:gap-4 min-[1101px]:border-b-0 min-[1101px]:border-r min-[1101px]:pb-0 min-[1101px]:pr-7">
             <h2 className="shrink-0 text-base font-bold leading-tight sm:text-lg min-[1101px]:max-w-44">Certified products aligned with</h2>
             <div className="grid grid-cols-3 items-stretch text-center text-[10px] font-semibold min-[721px]:flex-1 min-[1101px]:flex min-[1101px]:flex-none min-[1101px]:items-center min-[1101px]:gap-3">
               {[
@@ -481,9 +481,9 @@ export default function StoreBanner() {
               ))}
             </div>
           </div>
-          <div className="flex flex-col gap-3 min-[721px]:flex-row min-[721px]:items-center min-[721px]:gap-6 min-[1101px]:contents">
+          <div className="flex min-w-0 flex-col gap-3 min-[721px]:flex-row min-[721px]:items-center min-[721px]:gap-6 min-[1101px]:contents">
             <h2 className="shrink-0 text-base font-bold leading-tight sm:text-lg min-[1101px]:max-w-40 min-[1101px]:py-3 min-[1101px]:pl-3">Trusted brands on Hubeco</h2>
-            <div className="min-w-0 flex-1 overflow-hidden font-[family-name:var(--poppins)] text-sm font-bold italic text-[#87999c] min-[721px]:text-base min-[1101px]:text-lg">
+            <div className="w-full min-w-0 flex-1 overflow-hidden font-[family-name:var(--poppins)] text-sm font-bold italic text-[#87999c] min-[721px]:text-base min-[1101px]:text-lg">
               <div className="logo-marquee flex w-max items-center hover:[animation-play-state:paused]">
                 {[...TRUSTED_BRANDS, ...TRUSTED_BRANDS].map((name, index) => (
                   <span key={`${name}-${index}`} className="shrink-0 whitespace-nowrap px-4 min-[721px]:px-5">

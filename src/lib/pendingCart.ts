@@ -41,18 +41,16 @@ export function safeRedirectPath(value: string | null | undefined, fallback = "/
 }
 
 /**
- * Guest clicked Add to Cart: keep the item and send them to login.
- * After login they come back to the cart with the item in it.
+ * Guest clicked Add to Cart: keep the item in the browser and stay on the page.
+ * Opening the cart asks them to log in; after login PendingCartSync moves the items to the server cart.
  */
 export function addToCartAsGuest(
   product: string,
   quantity: number,
-  router: { push: (href: string) => void },
   notify?: (message: string) => void
 ) {
   savePendingCartItem(product, quantity);
   // Header badge reads this cookie; the server cart replaces it after login.
   setCookie("CartCount", readPendingCart().length);
-  notify?.("Please login to continue. Your item has been saved to the cart.");
-  router.push(`/login?redirect=${encodeURIComponent("/cart")}`);
+  notify?.("Product Added to Cart Successfully");
 }

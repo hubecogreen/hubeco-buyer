@@ -34,6 +34,8 @@ interface BannerProduct {
   measurementUnit?: string;
   size?: string;
   packSize?: string;
+  minBuyQty?: number;
+  isSameDayDelivery?: boolean;
   maxBuyQty?: number;
 }
 
@@ -156,7 +158,7 @@ export default function StoreBanner() {
     }
 
     if (!getCookie("token")) {
-      addToCartAsGuest(variantId, quantity, router, (message) => toast(message));
+      addToCartAsGuest(variantId, quantity, (message) => toast.success(message));
       return;
     }
 
@@ -216,7 +218,8 @@ export default function StoreBanner() {
   function renderProductCard(product: BannerProduct, index: number) {
     const productKey = product.variantId || product.productId || product.slug || `product-${index}`;
     const name = product.fullName || product.productName || product.name || "Building material";
-    const minQuantity = 1;
+    // Same limits as product details: start at the vendor's minimum, never go below it or above the maximum.
+    const minQuantity = Math.max(1, Number(product.minBuyQty) || 1);
     const maxQuantity = Math.max(minQuantity, Number(product.maxBuyQty) || 99);
     const quantity = quantities[productKey] ?? minQuantity;
     const price = product.discountedPrice ?? product.platformPrice ?? product.mrp;
@@ -232,11 +235,13 @@ export default function StoreBanner() {
       : "/images/product-placeholder.webp";
 
     return (
-      <article key={productKey} className="relative flex h-full min-w-0 flex-col overflow-visible rounded-[18px] border border-[#0c2a301f] bg-white text-[#0c2a30] shadow-sm transition hover:-translate-y-[3px] hover:border-[#bb044480] hover:shadow-[0_16px_28px_-18px_rgba(12,42,48,0.35)]">
+      <article key={productKey} className="relative flex h-full min-w-0 flex-col overflow-visible rounded-[18px] border border-[#d5dcdb] bg-cream text-[#0c2a30] shadow-sm transition hover:-translate-y-[3px] hover:border-[#bb044480] hover:shadow-[0_16px_28px_-18px_rgba(12,42,48,0.35)]">
+        {product.isSameDayDelivery && (
         <span className="absolute -left-[10px] top-4 z-10 flex min-h-[31px] items-center justify-center gap-[6px] rounded-t-[17px] bg-[#109989] px-3 py-2 text-center text-[12px] font-semibold leading-none text-white shadow-[0_3px_6px_rgba(12,42,48,0.2)] after:absolute after:bottom-0 after:right-0 after:top-0 after:w-[11px] after:bg-white after:[clip-path:polygon(100%_0,100%_100%,0_50%)] before:absolute before:left-0 before:top-full before:h-[10px] before:w-[10px] before:bg-[#07493f] before:[clip-path:polygon(0_0,100%_0,100%_100%)] min-[1101px]:text-[12.5px]">
           <DeliveryIcon /> Same-day delivery
         </span>
-        <div className="relative aspect-[1/0.72] flex-none bg-[#f5f8f7] transition-colors hover:bg-[#eef4f2] min-[1101px]:aspect-[1/1.12]">
+        )}
+        <div className="relative aspect-[1/0.72] flex-none rounded-t-[17px] bg-cream min-[1101px]:aspect-[1/1.12]">
           <img src={image} alt={name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/product-placeholder.webp"; }} className="absolute inset-[10px] h-[calc(100%-20px)] w-[calc(100%-20px)] object-contain" />
         </div>
         <div className="flex flex-1 flex-col px-3 pb-3 pt-2">
@@ -250,18 +255,22 @@ export default function StoreBanner() {
             </p>
             <div className="flex h-[26px] items-center overflow-hidden rounded-full border border-[#0c2a301f] text-sm font-semibold" aria-label={`Quantity for ${name}`}>
               <button
-                className="h-full w-[22px] hover:bg-[#f4f7f6]"
+                className="h-full w-[22px] hover:bg-[#f4f7f6] disabled:cursor-not-allowed disabled:opacity-40"
                 type="button"
                 aria-label="Decrease quantity"
+                disabled={quantity <= minQuantity}
+                title={quantity <= minQuantity ? `Minimum purchase quantity is ${minQuantity}` : undefined}
                 onClick={() => setQuantities((current) => ({ ...current, [productKey]: Math.max(minQuantity, quantity - 1) }))}
               >
                 −
               </button>
               <span className="min-w-[18px] text-center">{quantity}</span>
               <button
-                className="h-full w-[22px] hover:bg-[#f4f7f6]"
+                className="h-full w-[22px] hover:bg-[#f4f7f6] disabled:cursor-not-allowed disabled:opacity-40"
                 type="button"
                 aria-label="Increase quantity"
+                disabled={quantity >= maxQuantity}
+                title={quantity >= maxQuantity ? `Maximum purchase quantity is ${maxQuantity}` : undefined}
                 onClick={() => setQuantities((current) => ({ ...current, [productKey]: Math.min(maxQuantity, quantity + 1) }))}
               >
                 +
@@ -269,7 +278,7 @@ export default function StoreBanner() {
             </div>
           </div>
           <button
-            className="mt-2 flex h-[32px] items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#109989] bg-white px-3 text-[13.5px] font-semibold text-[#0b7a6d] transition hover:bg-[#109989] hover:text-white disabled:cursor-wait disabled:opacity-60"
+            className="mt-2 flex h-[32px] items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#109989] bg-cream px-3 text-[13.5px] font-semibold text-[#0b7a6d] transition hover:bg-[#109989] hover:text-white disabled:cursor-wait disabled:opacity-60"
             type="button"
             disabled={loadingCartProduct === productKey}
             onClick={() => void addProductToCart(product, quantity, productKey)}
@@ -295,7 +304,7 @@ export default function StoreBanner() {
               Source certified building materials from verified vendors in your city. Shop sustainable products online with same day delivery on selected products.
             </p>
             <div className="order-6 grid gap-3 min-[721px]:flex min-[721px]:flex-wrap min-[721px]:gap-3 min-[1101px]:mt-8">
-              <Link href="/products" className="group inline-flex h-[52px] items-center justify-center gap-[10px] rounded-full bg-[#109989] px-[26px] text-base font-semibold text-white transition hover:bg-[#0b7a6d] hover:-translate-y-px active:scale-[0.98]">
+              <Link href="/products?sameDayDelivery=true" className="group inline-flex h-[52px] items-center justify-center gap-[10px] rounded-full bg-[#109989] px-[26px] text-base font-semibold text-white transition hover:bg-[#0b7a6d] hover:-translate-y-px active:scale-[0.98]">
                 Shop Same Day Delivery
                 <svg className="h-[26px] w-[26px] shrink-0 rounded-full bg-white/20 p-[5px] transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </Link>
@@ -304,7 +313,7 @@ export default function StoreBanner() {
                 Submit BOQ
               </button>
             </div>
-            <ul className="order-8 mt-0 grid grid-cols-1 gap-x-7 gap-y-[14px] border-t border-white/30 pt-6 min-[1101px]:mt-9 min-[1281px]:grid-cols-[auto_auto] min-[1281px]:justify-between">
+            <ul className="order-8 mt-0 grid grid-cols-1 gap-x-7 gap-y-[14px] border-t border-white/30 pt-2 min-[1101px]:mt-9 min-[1281px]:grid-cols-[auto_auto] min-[1281px]:justify-between">
               {([
                 ["shield", "Sourced from multiple vendors"],
                 ["clock", "Same-day delivery"],
@@ -318,11 +327,12 @@ export default function StoreBanner() {
             </ul>
           </div>
 
-          <div className="min-w-0 max-[1100px]:order-7 rounded-[22px] border border-[#0c2a301f] bg-white p-[14px] text-[#0c2a30] shadow-[0_1px_2px_rgba(12,42,48,0.05),0_24px_48px_-24px_rgba(12,42,48,0.18)] min-[721px]:rounded-[26px] min-[1101px]:p-[clamp(14px,1.4vw,22px)]">
+          <div className="min-w-0 max-[1100px]:order-7 rounded-[22px] border border-[#0c2a301f] bg-cream p-[14px] text-[#0c2a30] shadow-[0_1px_2px_rgba(12,42,48,0.05),0_24px_48px_-24px_rgba(12,42,48,0.18)] min-[721px]:rounded-[26px] min-[1101px]:p-[clamp(14px,1.4vw,22px)]">
             <div className="flex flex-col gap-[6px] min-[721px]:flex-row min-[721px]:items-center min-[721px]:justify-between min-[721px]:gap-3">
               <div className="flex h-11 w-full min-w-[200px] items-center justify-between rounded-full bg-[#bb0444] px-5 text-[15px] font-semibold text-white min-[721px]:w-auto">
                 <span className="flex items-center gap-3"><LocationPinIcon className="h-[18px] w-[18px]" />Pune</span>
-                <ChevronDownIcon />
+                {/* Hidden for now: no other cities to pick yet */}
+                {/* <ChevronDownIcon /> */}
               </div>
               <form className="flex min-h-[38px] min-w-0 items-center gap-1 rounded-full border border-[#0c2a301f] bg-[#fffef8] p-[3px] transition-[box-shadow,border-color] focus-within:border-[#bb0444] focus-within:shadow-[0_0_0_3px_rgba(187,4,68,0.14)] min-[721px]:ml-auto min-[721px]:w-full min-[721px]:max-w-[300px]" onSubmit={checkPin}>
                 <label htmlFor="store-banner-pin" className="sr-only">Enter PIN code to check delivery</label>
@@ -351,7 +361,8 @@ export default function StoreBanner() {
                     640: { slidesPerView: 2, grid: { rows: 2 }, spaceBetween: 10 },
                     721: { slidesPerView: 4, grid: { rows: 1 }, spaceBetween: 10 },
                   }}
-                  className="!overflow-visible sm:!overflow-hidden"
+                  // Left padding = the badge's -10px overhang, so the first visible card's ribbon isn't clipped; py keeps the hover lift visible.
+                  className="!overflow-visible sm:!overflow-hidden !pl-[10px] !py-2"
                 >
                   {products.map((product, index) => (
                     <SwiperSlide key={product.variantId || product.productId || product.slug || index} className="!h-auto">

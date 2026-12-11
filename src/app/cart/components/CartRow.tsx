@@ -397,9 +397,9 @@ export default function CartRow({
         {enable ? (
           <>
             {" "}
-            <div className="absolute z-20 h-24 max-w-[780px] w-full flex justify-center items-center bg-white/80">
+            <div className="absolute z-20 h-24 max-w-[780px] w-full flex justify-center items-center bg-cream/80">
 
-              <p className="text-secondary text-sm font-medium text-wrap w-[300px] bg-[#f4f4f453] text-center py-2 border border-secondary p-2 rounded">
+              <p className="text-secondary text-sm font-medium text-wrap w-[400px] bg-cream text-center py-2 border border-secondary p-2 rounded">
                 {buyerUnavailableText(unavailableMsg)}
               </p>
             </div>

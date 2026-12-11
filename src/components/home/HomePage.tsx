@@ -85,7 +85,7 @@ const HomePage = () => {
       </div>
         <HomeFaq />
       {/* id: target of the FAQ "Contact Us" button; scroll-mt clears the fixed header */}
-      <div id="contact" className="contact-section mx-auto scroll-mt-[90px] bg-cream">
+      <div id="contact" className="contact-section mx-auto scroll-mt-[130px] bg-cream">
         <ContactSection />
       </div>
     

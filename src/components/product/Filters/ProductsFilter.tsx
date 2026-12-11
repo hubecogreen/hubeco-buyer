@@ -13,6 +13,7 @@ import CategoryFiltersList from "./productfilters/CategoryFiltersList";
 import AttributeFilters from "./productfilters/AttributeFilters";
 import { IoClose } from "react-icons/io5";
 import { useRouter } from "next/navigation";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface FilterProps {
   onVendorSelectionChange: (data: any) => void; // Function prop to handle selected vendors
@@ -20,6 +21,8 @@ interface FilterProps {
   onSubCategorySelectionChange: (data: any) => void;
   onPirceRangeChange: (data: any) => void;
   onSelectAttributeChange: (data: any) => void;
+  sameDayDelivery?: boolean;
+  onSameDayDeliveryChange?: (value: boolean) => void;
 }
 
 const FiltersSidebar: React.FC<FilterProps> = ({
@@ -28,6 +31,8 @@ const FiltersSidebar: React.FC<FilterProps> = ({
   onSubCategorySelectionChange,
   onPirceRangeChange,
   onSelectAttributeChange,
+  sameDayDelivery = false,
+  onSameDayDeliveryChange,
 }) => {
   const [minPrice, setMinPrice] = useState<any>(null);
   const [maxPrice, setMaxPrice] = useState<any>(null);
@@ -329,6 +334,7 @@ const FiltersSidebar: React.FC<FilterProps> = ({
     onSubCategorySelectionChange([]);
     onPirceRangeChange([]);
     onSelectAttributeChange([]);
+    onSameDayDeliveryChange?.(false);
 
     setRefresht((refresht: any) => refresht + 1);
     setRefreshp((refreshp: any) => refreshp + 1);
@@ -343,11 +349,11 @@ const FiltersSidebar: React.FC<FilterProps> = ({
     <div className="w-full border-[1.5px] border-primary rounded-[10px] p-4 opacity-90 cursor-pointer text-brown">
       <div className="flex items-center justify-between mb-4  pb-2">
         <h2 className="text-xl font-medium  ">Filters</h2>
-        {Object.entries(selectedFilters).some(([key, filter]) => {
+        {(sameDayDelivery || Object.entries(selectedFilters).some(([key, filter]) => {
           return (
             key !== "priceRange" && Array.isArray(filter) && filter.length > 0
           );
-        }) && (
+        })) && (
             <button
               onClick={handleClearAll}
               className="flex items-center cursor-pointer text-sm font-medium text-primary border border-primary bg-cream p-2 rounded h-[35px]"
@@ -358,6 +364,24 @@ const FiltersSidebar: React.FC<FilterProps> = ({
           )}
       </div>
       <div className="max-h-[calc(100vh-140px)] lg:max-h-[1030px] overflow-y-auto no-scrollbar pb-[50px] md:pb-4">
+        {/* SAME DAY DELIVERY FILTER: products the vendor marked isSameDayDelivery */}
+        {onSameDayDeliveryChange && (
+          <div className="mb-4 pb-4 border-b border-primary">
+            <h3 className="text-sm font-semibold mb-3">DELIVERY</h3>
+            <div className="flex items-center">
+              <Checkbox
+                id="filter-same-day-delivery"
+                className="mr-3 data-[state=unchecked]:bg-cream data-[state=unchecked]:border-brown data-[state=checked]:bg-brown data-[state=checked]:border-brown data-[state=checked]:text-cream"
+                checked={sameDayDelivery}
+                onCheckedChange={(checked) => onSameDayDeliveryChange(checked === true)}
+              />
+              <label htmlFor="filter-same-day-delivery" className="text-sm">
+                Same Day Delivery
+              </label>
+            </div>
+          </div>
+        )}
+
         {/* CATEGORIES FILTER */}
         <CategoryFiltersList
           onCategorySelectionChange={filterWithChildCategories}

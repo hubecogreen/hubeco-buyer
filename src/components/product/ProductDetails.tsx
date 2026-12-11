@@ -1,4 +1,5 @@
 "use client";
+import { Truck } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -629,7 +630,7 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
   const addToCart = async (id?: any) => {
     // Guest: keep the item and continue after login (see lib/pendingCart.ts)
     if (!getCookie("token")) {
-      addToCartAsGuest(id, quantity, router, (m) => toast(m));
+      addToCartAsGuest(id, quantity, (m) => toast.success(m));
       return;
     }
     const payloadData = {
@@ -1224,6 +1225,13 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                   ) : (
                     <p className="text-secondary text-md text-normal border border-secondary w-fit p-2 rounded">
                       Not Available
+                    </p>
+                  )}
+
+                  {/* Vendor marked this product for same-day delivery */}
+                  {totalProduct?.isSameDayDelivery && (
+                    <p className="flex items-center gap-1 text-[14px] rounded-full px-3 py-2 w-fit bg-[#109989] text-white">
+                      <Truck size={16} aria-hidden="true" /> Same-day delivery
                     </p>
                   )}
 

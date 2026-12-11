@@ -45,8 +45,8 @@ import useApi from "../Fetcher/useAPI";
 import { BsShop } from "react-icons/bs";
 import Image from "next/image";
 import SubmitEnquiryModal from "../modals/SubmitEnquiryModal";
-import { getProductCategoryTree } from "@/lib/productCategoryTreeCache";
 import { canSafelyRefresh } from "@/lib/reloadGuard";
+import AppBanner from "./AppBanner";
 
 const vendorURL = process.env.NEXT_PUBLIC_VENDOR_URL;
 interface HeaderProps {
@@ -63,8 +63,9 @@ const Header: React.FC<HeaderProps> = ({
     useState<boolean>(false);
   const [isProductSegmentsClicked, setIsProductSegmentsClicked] =
     useState(false);
-  const [rotatingPlaceholders, setRotatingPlaceholders] = useState<string[]>(
-    []
+  // Rotating search placeholder terms (client-chosen).
+  const rotatingPlaceholders = ["AAC Blocks", "Gyproc", "Plasterboard", "Steel", "Paints"].map(
+    (term) => `Search for ${term}...`
   );
   const [currentPlaceholderIndex, setCurrentPlaceholderIndex] = useState(0);
   const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null);
@@ -113,11 +114,6 @@ const Header: React.FC<HeaderProps> = ({
     }
   }, [fullUrl]);
 
-  // Fetch categories on component mount
-  useEffect(() => {
-    getCategoriesForPlaceholders();
-  }, []);
-
   // Reset clicked state when dropdown closes
   useEffect(() => {
     if (!isProductSegmentsOpen) {
@@ -163,65 +159,6 @@ const Header: React.FC<HeaderProps> = ({
 
   const { refreshTokens } = useRefreshToken();
   const { callApi } = useApi();
-
-  // Fetch categories for rotating placeholders
-  const getCategoriesForPlaceholders = async () => {
-    try {
-      const data = await getProductCategoryTree(callApi);
-      if (Array.isArray(data) && data.length > 0) {
-        const placeholders: string[] = [];
-
-        console.log(data, "categories data");
-
-        // Collect category names (main categories, subcategories, and child categories)
-        data.forEach((category: any) => {
-          // Add main category name
-          if (category.name && category.name !== "N/A") {
-            const truncatedName = category.name.length > 20
-              ? category.name.substring(0, 20) + '...'
-              : category.name;
-            placeholders.push(`Search for ${truncatedName}...`);
-          }
-
-          // Add subcategory names
-          if (category.subCategories && category.subCategories.length > 0) {
-            category.subCategories.forEach((subCat: any) => {
-              if (subCat.name && subCat.name !== "N/A") {
-                const truncatedName = subCat.name.length > 20
-                  ? subCat.name.substring(0, 20) + '...'
-                  : subCat.name;
-                placeholders.push(`Search for ${truncatedName}...`);
-              }
-
-              // Add child category names
-              if (subCat.childCategories && subCat.childCategories.length > 0) {
-                subCat.childCategories.forEach((childCat: any) => {
-                  if (childCat.name && childCat.name !== "N/A") {
-                    const truncatedName = childCat.name.length > 20
-                      ? childCat.name.substring(0, 20) + '...'
-                      : childCat.name;
-                    placeholders.push(`Search for ${truncatedName}...`);
-                  }
-                });
-              }
-            });
-          }
-        });
-
-        // Remove duplicates and limit to first 8 placeholders
-        const uniquePlaceholders = Array.from(new Set(placeholders)).slice(0, 8);
-        setRotatingPlaceholders(uniquePlaceholders);
-      }
-    } catch (error) {
-      console.log("Error fetching categories for placeholders:", error);
-      // Fallback placeholders
-      setRotatingPlaceholders([
-        "Search for categories...",
-        "Search for products...",
-        "Search for vendors...",
-      ]);
-    }
-  };
 
   // Rotating placeholder effect with animation timing
   useEffect(() => {
@@ -460,25 +397,44 @@ const Header: React.FC<HeaderProps> = ({
     if (token) {
       router.push("/cart");
     } else {
-      router.push("/login");
+      router.push(`/login?redirect=${encodeURIComponent("/cart")}`);
     }
   };
+
+  // Logged-out cart button (desktop + tablet). Badge counts items saved before login (pendingCart).
+  const guestCartButton = (
+    <button
+      type="button"
+      onClick={onClickCart}
+      aria-label="View cart"
+      className="relative flex items-center justify-center w-10 h-10 lg:w-12 lg:h-12 shrink-0 border border-primary rounded-[4px] text-primary hover:bg-primary hover:text-white transition-colors"
+    >
+      <CiShoppingCart size={24} stroke-width={2} />
+      {Number(cartCountV) > 0 && (
+        <span className="absolute -top-2 -right-2 bg-[#439787] text-white rounded-full w-[18px] h-[18px] flex items-center justify-center text-[10px] font-bold">
+          {cartCountV}
+        </span>
+      )}
+    </button>
+  );
 
 
   return (
     <>
       <header
         ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${styles.sticky}  bg-cream lg:h-[79px]  shadow-md  flex items-center justify-center  `}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${styles.sticky}  bg-cream shadow-md flex flex-col`}
       >
+        <AppBanner />
+        <div className="lg:h-[79px] flex items-center justify-center w-full">
         <div
-          className={`hidden md:hidden lg:block lg:max-w-[1440px] mx-auto  lg:px-[100px]     ${styles.stickyHeader
+          className={`hidden md:hidden lg:block w-full lg:px-5 min-[1480px]:px-[calc(50vw_-_720px)] ${styles.stickyHeader
             } ${isSearchFocused ? styles.searchFocused : ""}`}
         >
           <div className="flex justify-between items-center ">
             {/* Left side - Fixed elements (never affected) */}
             <div
-              className={`flex items-center min-w-0 ${token
+              className={`flex flex-1 items-center min-w-0 ${token
                 ? "space-x-3 "
                 : "space-x-2"
                 }`}
@@ -508,7 +464,7 @@ const Header: React.FC<HeaderProps> = ({
 
               {/* Desktop Navigation Links - Visible on tablet and large screens */}
               <div
-                className={`hidden lg:flex items-center flex-shrink-0 ${isSearchFocused ? "lg:flex md:hidden" : ""
+                className={`hidden lg:flex flex-1 items-center ${isSearchFocused ? "lg:flex md:hidden" : ""
                   }`}
               >
                 <div className="relative">
@@ -575,7 +531,7 @@ const Header: React.FC<HeaderProps> = ({
                   </button>
                 </div>
               ) : ( */}
-                    <div className="flex items-center space-x-2 md:space-x-2 lg:space-x-4 w-full md:w-[150px] lg:w-[300px] bg-cream">
+                    <div className="flex items-center space-x-2 md:space-x-2 lg:space-x-4 w-full md:w-[150px] lg:w-[400px] bg-cream">
                       {/* <div className="hidden md:hidden lg:flex">
                     <VscMenu
                       className="text-brown cursor-pointer font-light text-brown"
@@ -588,7 +544,7 @@ const Header: React.FC<HeaderProps> = ({
                           isExpanded={true}
                           onFocus={handleSearchFocus}
                           onBlur={handleSearchBlur}
-                          className="w-[288px] bg-red-100"
+                          className="w-[388px] bg-red-100"
                           value={searchValue}
                           onChange={(value) => setSearchValue(value)}
                           placeholder={
@@ -606,10 +562,12 @@ const Header: React.FC<HeaderProps> = ({
                     </div>
                   </div>
                 </div>
+                {/* Nav links centred in the space between the search bar and the right-side buttons */}
+                <div className="flex flex-1 items-center justify-center gap-5">
                 {/* Products */}
                 <Link
                   href="/products"
-                  className={`ml-[29px] font-medium cursor-pointer transition-colors relative hidden lg:block ${pathname === "/products"
+                  className={`font-medium cursor-pointer transition-colors relative hidden lg:block ${pathname === "/products"
                     ? "text-[#B90647]"
                     : "text-brown hover:text-secondary"
                     }`}
@@ -623,7 +581,7 @@ const Header: React.FC<HeaderProps> = ({
                 {/* Green Financing */}
                 <Link
                   href="/green-financing"
-                  className={`ml-[20px] flex items-center space-x-1 cursor-pointer hover:text-secondary transition-colors relative hidden lg:flex ${pathname === "/green-financing"
+                  className={`flex items-center space-x-1 cursor-pointer hover:text-secondary transition-colors relative hidden lg:flex ${pathname === "/green-financing"
                     ? "text-[#B90647]"
                     : "text-brown"
                     }`}
@@ -639,7 +597,7 @@ const Header: React.FC<HeaderProps> = ({
                 {/* About */}
                 <Link
                   href="/about"
-                  className={`ml-[20px] font-medium cursor-pointer transition-colors relative hidden lg:block ${pathname === "/about"
+                  className={`font-medium cursor-pointer transition-colors relative hidden lg:block ${pathname === "/about"
                     ? "text-[#B90647]"
                     : "text-brown hover:text-secondary"
                     }`}
@@ -649,6 +607,7 @@ const Header: React.FC<HeaderProps> = ({
                     <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#B90647]"></div>
                   )}
                 </Link>
+                </div>
 
 
               </div>
@@ -854,6 +813,7 @@ const Header: React.FC<HeaderProps> = ({
               </div>
                 :
                 <div className="flex justify-between items-center">
+                  {guestCartButton}
                   <CustomButton
                     title="Submit Enquiry"
                     className="text-[16px] bg-secondaryLight py-[12px] px-[13px]  h-12 m-[10px] hidden lg:flex text-white w-[145px] "
@@ -999,6 +959,7 @@ const Header: React.FC<HeaderProps> = ({
           {/* Submit Enquiry */}
           {!token && (
             <>
+              {guestCartButton}
               <CustomButton
                 title="Submit Enquiry"
                 className="bg-secondaryLight text-cream h-10 px-4 text-sm"
@@ -1292,6 +1253,8 @@ const Header: React.FC<HeaderProps> = ({
               </div>
 
             ) : (
+              <div className="flex items-center gap-2">
+                {guestCartButton}
               <CustomButton
                 title="Login / SignUp"
                 className="text-[12px] bg-cream text-secondaryLight border-[1px] border-secondaryLight px-4 lg:px-2  max-[380px]:px-[6px]  md:h-12 h-10   lg:flex  font-medium"
@@ -1299,6 +1262,7 @@ const Header: React.FC<HeaderProps> = ({
                 hoverBgColor=""
                 onPress={() => setShowLoginPopup(true)}
               />
+              </div>
             )}
           </div>
 
@@ -1318,7 +1282,7 @@ const Header: React.FC<HeaderProps> = ({
             />
           </div>
         </div>
-
+        </div>
 
         <PincodePopup isOpen={isPopupOpen} onClose={togglePopup} />
         <SidebarMenu isOpen={isMenuOpen} onClose={toggleMenu} />

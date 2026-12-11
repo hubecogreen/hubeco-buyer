@@ -285,7 +285,7 @@ export default function JobDetails({ params }: Props) {
 
           <div className="mt-[16px] max-w-full lg:max-w-[950px]">
             
-            <div id="overview" className="scroll-mt-[100px] lg:scroll-mt-[120px]">
+            <div id="overview" className="scroll-mt-[140px] lg:scroll-mt-[160px]">
               <h2 className="mb-[12px] text-[22px] font-semibold lg:text-[24px]">
                 Job overview
               </h2>
@@ -294,7 +294,7 @@ export default function JobDetails({ params }: Props) {
               </p>
             </div>
 
-            <div id="responsibilities" className="scroll-mt-[100px] lg:scroll-mt-[120px]">
+            <div id="responsibilities" className="scroll-mt-[140px] lg:scroll-mt-[160px]">
               <h2 className="mt-[24px] mb-[12px] text-[22px] font-semibold lg:text-[24px]">
                 Key Responsibilities
               </h2>
@@ -307,7 +307,7 @@ export default function JobDetails({ params }: Props) {
               </ul>
             </div>
 
-            <div id="qualifications" className="scroll-mt-[100px] lg:scroll-mt-[120px]">
+            <div id="qualifications" className="scroll-mt-[140px] lg:scroll-mt-[160px]">
               <h2 className="mt-[24px] mb-[12px] text-[22px] font-semibold lg:text-[24px]">
                Requirement
               </h2>
@@ -320,7 +320,7 @@ export default function JobDetails({ params }: Props) {
               </ul>
             </div>
 
-            <div id="skills" className="scroll-mt-[100px] lg:scroll-mt-[120px]">
+            <div id="skills" className="scroll-mt-[140px] lg:scroll-mt-[160px]">
               <h2 className="mt-[24px] mb-[12px] text-[22px] font-semibold lg:text-[24px]">
                 Skills
               </h2>

@@ -139,7 +139,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
   const addToCart = async (id?: any) => {
     // Guest: keep the item and continue after login (see lib/pendingCart.ts)
     if (!getCookie("token")) {
-      addToCartAsGuest(id, quantity, router, (m) => toast(m));
+      addToCartAsGuest(id, quantity, (m) => toast.success(m));
       return;
     }
     const payloadData = {

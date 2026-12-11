@@ -224,7 +224,6 @@ const Cart = () => {
         // // console.log("cwvrbtn", result?.data);
         setShipErrors(result?.data?.errors);
         if (result?.data?.errors?.length > 0) {
-          toast.error("Some products can't be delivered to this address. Please remove them to continue.");
           setEnableCheckout(false);
         } else {
           setEnableCheckout(true);
@@ -436,7 +435,8 @@ const Cart = () => {
             {cartData && cartData.length > 0 ? (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2">
-                  <div className="bg-cream shadow rounded-lg p-4 sm:py-6 sm:px-4 max-w-2/3 border border-primary">
+                  {/* Sticky on desktop so a short cart list stays in view beside the tall summary; top = header (79px) + app banner (40px) + 16px gap */}
+                  <div className="bg-cream shadow rounded-lg p-4 sm:py-6 sm:px-4 max-w-2/3 border border-primary lg:sticky lg:top-[135px]">
                     <div className="sm:block">
                       <div className="overflow-x-auto">
                         <table className="w-full text-left">

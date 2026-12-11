@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
 import { CiBookmark } from "react-icons/ci";
+import { Truck } from "lucide-react";
 import { IoBookmark } from "react-icons/io5";
 import * as getEndpoint from "../../network/EndPoints";
 import useRefreshToken from "../hooks/useRefreshToken";
@@ -47,6 +48,7 @@ const ProductCard = ({
     maxBuyQty: number;
     platformPrice: any;
     purchaseType: any;
+    isSameDayDelivery?: boolean;
   };
 }) => {
   const [isClicked, setIsClicked] = useState(false);
@@ -191,7 +193,7 @@ const ProductCard = ({
   const addToCart = async (id?: any) => {
     // Guest: keep the item and continue after login (see lib/pendingCart.ts)
     if (!getCookie("token")) {
-      addToCartAsGuest(id, quantity, router, (m) => toast(m));
+      addToCartAsGuest(id, quantity, (m) => toast.success(m));
       return;
     }
 
@@ -358,6 +360,11 @@ const ProductCard = ({
           onClick={() => router.push(`/${product.slug}`)}
         />
         <div className="flex">
+          {product?.isSameDayDelivery && (
+            <span className="absolute top-2 left-4 flex items-center gap-1 rounded bg-[#109989] px-2 py-1 text-xs font-semibold text-white shadow">
+              <Truck size={14} aria-hidden="true" /> Same-day delivery
+            </span>
+          )}
           {/* {product?.mrp == product?.discountedPrice ? null : (
             <>
               {calculateDiscountPercentage(

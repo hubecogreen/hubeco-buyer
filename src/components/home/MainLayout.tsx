@@ -16,7 +16,7 @@ import useClient from "../hooks/useClient";
 import { useEffect, useState } from "react";
 import BottomNavigation from "@/components/navigation/BottomNavigation";
 import PendingCartSync from "@/components/cart/PendingCartSync";
-import usePWAInstall from "../hooks/usePWAInstall";
+import { useAppBannerVisible } from "../header/AppBanner";
 
 // The enquiry form (react-hook-form + yup) is only needed once it is opened.
 const SubmitEnquiryModal = dynamic(() => import("../modals/SubmitEnquiryModal"), {
@@ -37,8 +37,8 @@ const MainLayout = ({
   const [boqMode, setBoqMode] = useState(false);
   const pathname = usePathname();
   const isHome = pathname === "/";
-  // AppBanner (40px, above the header) hides once the app is installed.
-  const { isInstalled } = usePWAInstall();
+  // AppBanner (40px, above the header) hides once the app is installed or the user closes it.
+  const showAppBanner = useAppBannerVisible();
 
   const openEnquiryModal = () => {
     setBoqMode(false);
@@ -86,7 +86,7 @@ const MainLayout = ({
         <RootProvider renderBeforeRehydrate={isHome}>
           <MeDetails>
             <Header onSubmitEnquiry={openEnquiryModal} />
-            <div className={`${isInstalled ? "mt-[79px]" : "mt-[119px]"} bg-cream`}>
+            <div className={`${showAppBanner ? "mt-[119px]" : "mt-[79px]"} bg-cream`}>
               <NetworkStatusToast />
               <PendingCartSync />
               {/* Page crashes show the error screen here, so header and footer stay; cleared on navigation */}

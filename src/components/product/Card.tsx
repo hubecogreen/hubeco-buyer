@@ -361,7 +361,7 @@ const ProductCard = ({
         />
         <div className="flex">
           {product?.isSameDayDelivery && (
-            <span className="absolute top-2 left-4 flex items-center gap-1 rounded bg-[#109989] px-2 py-1 text-xs font-semibold text-white shadow">
+            <span className="absolute top-2  flex items-center gap-1 rounded-r bg-[#109989] px-2 pr-4 py-1 text-xs font-semibold text-white shadow after:absolute after:bottom-0 after:right-0 after:top-0 after:w-[11px] after:bg-cream after:[clip-path:polygon(100%_0,100%_100%,0_50%)]">
               <Truck size={14} aria-hidden="true" /> Same-day delivery
             </span>
           )}

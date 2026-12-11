@@ -14,6 +14,7 @@ import {
   CiShoppingCart,
   CiUser,
 } from "react-icons/ci";
+import { ShoppingCart } from "lucide-react";
 import SearchBar from "@/components/searchBar/CustomSearchBar";
 import CustomButton from "../customButton/CustomButton";
 import MegaMenu from "./MegaMenu";
@@ -409,7 +410,7 @@ const Header: React.FC<HeaderProps> = ({
       aria-label="View cart"
       className="relative flex items-center justify-center w-10 h-10 lg:w-12 lg:h-12 shrink-0 border border-primary rounded-[4px] text-primary hover:bg-primary hover:text-white transition-colors"
     >
-      <CiShoppingCart size={24} stroke-width={2} />
+      <ShoppingCart size={22} strokeWidth={2} />
       {Number(cartCountV) > 0 && (
         <span className="absolute -top-2 -right-2 bg-[#439787] text-white rounded-full w-[18px] h-[18px] flex items-center justify-center text-[10px] font-bold">
           {cartCountV}
@@ -1257,7 +1258,7 @@ const Header: React.FC<HeaderProps> = ({
                 {guestCartButton}
               <CustomButton
                 title="Login / SignUp"
-                className="text-[12px] bg-cream text-secondaryLight border-[1px] border-secondaryLight px-4 lg:px-2  max-[380px]:px-[6px]  md:h-12 h-10   lg:flex  font-medium"
+                className="text-[12px] bg-cream text-secondaryLight border-[1px] border-secondaryLight px-2 max-[380px]:px-[6px]  md:h-12 h-10   lg:flex  font-medium"
 
                 hoverBgColor=""
                 onPress={() => setShowLoginPopup(true)}

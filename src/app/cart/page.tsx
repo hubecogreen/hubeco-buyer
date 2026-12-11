@@ -747,6 +747,7 @@ const Cart = () => {
 
                     {/* Checkout Button */}
                     <div className="mt-6">
+                      {/* Hidden for now
                       <p className="text-sm text-brown mb-4 my-3">
                         Price includes tax.
                         <span className="text-[#009886]">
@@ -754,7 +755,7 @@ const Cart = () => {
                           Shipping costs{" "}
                         </span>{" "}
                         will be calculated at checkout.
-                      </p>
+                      </p> */}
                       <Button
                         disabled={
                           enableCheckout == true && !showStockMssg

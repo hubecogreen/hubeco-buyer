@@ -364,9 +364,16 @@ const FiltersSidebar: React.FC<FilterProps> = ({
           )}
       </div>
       <div className="max-h-[calc(100vh-140px)] lg:max-h-[1030px] overflow-y-auto no-scrollbar pb-[50px] md:pb-4">
+        {/* CATEGORIES FILTER */}
+        <CategoryFiltersList
+          onCategorySelectionChange={filterWithChildCategories}
+          onChangeParentSelectionChange={filterWithCategories}
+          refresh={refreshp}
+        />
+
         {/* SAME DAY DELIVERY FILTER: products the vendor marked isSameDayDelivery */}
         {onSameDayDeliveryChange && (
-          <div className="mb-4 pb-4 border-b border-primary">
+          <div className="mt-2 mb-4 pb-4 border-b border-primary">
             <h3 className="text-sm font-semibold mb-3">DELIVERY</h3>
             <div className="flex items-center">
               <Checkbox
@@ -381,13 +388,6 @@ const FiltersSidebar: React.FC<FilterProps> = ({
             </div>
           </div>
         )}
-
-        {/* CATEGORIES FILTER */}
-        <CategoryFiltersList
-          onCategorySelectionChange={filterWithChildCategories}
-          onChangeParentSelectionChange={filterWithCategories}
-          refresh={refreshp}
-        />
 
         {/* PRICE RANGE FILTER */}
         {!isProduction &&<div className="mt-2 mb-4 border-b border-primary">

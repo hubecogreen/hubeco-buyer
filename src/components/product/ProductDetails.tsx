@@ -1205,7 +1205,7 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                 </div>
 
                 {/* STATUS + SKU WRAPPER */}
-                <div className={`flex flex-row items-center  gap-4 ${totalProduct?.purchaseType === "QUOTE" ? "my-4" : "my-2"}`}>
+                <div className={`flex flex-row items-center gap-2 sm:gap-4 ${totalProduct?.purchaseType === "QUOTE" ? "my-4" : "my-2"}`}>
 
                   {/* STATUS */}
                   {productData?.status == "PUBLISHED" &&
@@ -1213,7 +1213,7 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                     productData?.isActive ? (
                     <p
                       className={`${availableStockVal > minQty ? "text-primary" : "text-secondary"
-                        } text-[14px] rounded-full px-3 py-2 w-fit`}
+                        } text-[12px] sm:text-[14px] whitespace-nowrap rounded-full px-2 sm:px-3 py-1.5 sm:py-2 w-fit`}
                       style={{
                         backgroundColor: availableStockVal > minQty ? "#DCFCE7" : "#FEE2E2",
 
@@ -1230,13 +1230,13 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
 
                   {/* Vendor marked this product for same-day delivery */}
                   {totalProduct?.isSameDayDelivery && (
-                    <p className="flex items-center gap-1 text-[14px] rounded-full px-3 py-2 w-fit bg-[#109989] text-white">
-                      <Truck size={16} aria-hidden="true" /> Same-day delivery
+                    <p className="flex items-center gap-1 text-[12px] sm:text-[14px] whitespace-nowrap rounded-full px-2 sm:px-3 py-1.5 sm:py-2 w-fit bg-[#109989] text-white">
+                      <Truck size={14} aria-hidden="true" /> Same-day delivery
                     </p>
                   )}
 
                   {/* SKU */}
-                  <p className="text-[14px] text-brown font-normal w-fit px-2 py-2">
+                  <p className="text-[12px] sm:text-[14px] whitespace-nowrap text-brown font-normal w-fit px-0 sm:px-2 py-2">
                     SKU: {productData?.variantSku}
                   </p>
                 </div>

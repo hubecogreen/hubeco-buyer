@@ -38,7 +38,7 @@ const AppBanner = () => {
   return (
     <div className="relative w-full h-10 bg-primary flex items-center justify-center gap-3 px-10">
       <span className="text-cream text-xs md:text-sm font-medium whitespace-nowrap">
-        Shop faster on the app
+        Download Hubeco App
       </span>
       {/* Same action as the hero "Get Hubeco App" button: opens the global AppInstallPopup */}
       <button

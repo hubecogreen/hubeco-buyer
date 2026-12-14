@@ -408,14 +408,12 @@ const Header: React.FC<HeaderProps> = ({
       type="button"
       onClick={onClickCart}
       aria-label="View cart"
-      className="relative flex items-center justify-center w-10 h-10 lg:w-12 lg:h-12 shrink-0 border border-primary rounded-[4px] text-primary hover:bg-primary hover:text-white transition-colors"
+      className="relative flex items-center justify-center w-11 h-11 shrink-0 text-[#0b7a6d] hover:text-primary transition-colors"
     >
-      <ShoppingCart size={22} strokeWidth={2} />
-      {Number(cartCountV) > 0 && (
-        <span className="absolute -top-2 -right-2 bg-[#439787] text-white rounded-full w-[18px] h-[18px] flex items-center justify-center text-[10px] font-bold">
-          {cartCountV}
-        </span>
-      )}
+      <ShoppingCart size={26} strokeWidth={2} />
+      <span className="absolute top-0 right-0 bg-[#BB0444] text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-semibold leading-none">
+        {Number(cartCountV) > 0 ? cartCountV : 0}
+      </span>
     </button>
   );
 
@@ -429,27 +427,27 @@ const Header: React.FC<HeaderProps> = ({
         <AppBanner />
         <div className="lg:h-[79px] flex items-center justify-center w-full">
         <div
-          className={`hidden md:hidden lg:block w-full lg:px-5 min-[1480px]:px-[calc(50vw_-_720px)] ${styles.stickyHeader
+          className={`hidden md:hidden lg:block w-full max-w-[1440px] mx-auto lg:px-[100px] ${styles.stickyHeader
             } ${isSearchFocused ? styles.searchFocused : ""}`}
         >
-          <div className="flex justify-between items-center ">
+          <div className="flex justify-between items-center lg:gap-6">
             {/* Left side - Fixed elements (never affected) */}
             <div
-              className={`flex flex-1 items-center min-w-0 ${token
-                ? "space-x-3 "
-                : "space-x-2"
+              className={`flex flex-1 items-center min-w-0 lg:gap-6 ${token
+                ? "space-x-3 lg:space-x-0"
+                : "space-x-2 lg:space-x-0"
                 }`}
             >
 
               {/* Mobile Logo */}
               <Link
                 href="/"
-                className={`${styles.logo}  hover:cursor-pointer flex-shrink-0 min-w-0 lg:pb-2`}
+                className={`${styles.logo}  hover:cursor-pointer flex-shrink-0 min-w-0 lg:pb-0`}
 
               >
                 <Image
                   src="/images/Rlogo.png"
-                  className="!h-[72px] !w-[255px]  object-contain"
+                  className="!h-[72px] !w-[255px] lg:!h-[48px] lg:!w-auto object-contain object-left"
                   alt="Hubeco Logo"
                   width={255}
                   height={72}
@@ -465,10 +463,10 @@ const Header: React.FC<HeaderProps> = ({
 
               {/* Desktop Navigation Links - Visible on tablet and large screens */}
               <div
-                className={`hidden lg:flex flex-1 items-center ${isSearchFocused ? "lg:flex md:hidden" : ""
+                className={`hidden lg:flex flex-1 items-center lg:gap-6 ${isSearchFocused ? "lg:flex md:hidden" : ""
                   }`}
               >
-                <div className="relative">
+                <div className="relative hidden">
                   <div
                     className="flex items-center space-x-1 cursor-pointer hover:text-secondary md:pl-1 l transition-colors relative z-20 lg:pl-2"
                     onMouseEnter={handleProductSegmentsMouseEnter}
@@ -495,7 +493,8 @@ const Header: React.FC<HeaderProps> = ({
                     }`}
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24"
+                    viewBox="0 0 24 24""
+                  classN
                   >
                     <path
                       strokeLinecap="round"
@@ -520,32 +519,15 @@ const Header: React.FC<HeaderProps> = ({
                 </div>
 
                 {/* Center - Search Bar with Hamburger Menu - Visible on tablet and large screens */}
-                <div className="hidden md:flex lg:flex items-center space-x-2 md:space-x-2 lg:space-x-4 max-w-xl">
-                  <div className="relative md:flex lg:flex">
-                    {/* {!isSearchFocused ? (
-                <div ref={searchRef} className="relative">
-                  <button
-                    className={`w-10 h-10 md:w-10 md:h-10 lg:w-12 lg:h-12 flex items-center justify-center hover:bg-gray-100 rounded-lg transition-colors md:mr-1 ${token? "lg:mr-0" : "lg:mr-4"}   md:ml-0 lg:ml-2`}
-                    onClick={handleSearchFocus}
-                  >
-                    <IoSearchOutline className="text-brown" size={18} />
-                  </button>
-                </div>
-              ) : ( */}
-                    <div className="flex items-center space-x-2 md:space-x-2 lg:space-x-4 w-full md:w-[150px] lg:w-[400px] bg-cream">
-                      {/* <div className="hidden md:hidden lg:flex">
-                    <VscMenu
-                      className="text-brown cursor-pointer font-light text-brown"
-                      size={24}
-                      onClick={toggleMenu}
-                    />
-                  </div> */}
-                      <div className="relative flex-1 bg-red-200">
+                <div className="hidden md:flex lg:flex flex-1 min-w-[200px] max-w-[380px] items-center">
+                  <div className="relative w-full md:flex lg:flex">
+                    <div className="flex items-center w-full md:w-[150px] lg:w-full bg-cream">
+                      <div className="relative flex-1 min-w-0">
                         <SearchBar
                           isExpanded={true}
                           onFocus={handleSearchFocus}
                           onBlur={handleSearchBlur}
-                          className="w-[388px] bg-red-100"
+                          className="w-full"
                           value={searchValue}
                           onChange={(value) => setSearchValue(value)}
                           placeholder={
@@ -554,21 +536,15 @@ const Header: React.FC<HeaderProps> = ({
                           }
                         />
                       </div>
-                      {/* <button
-                    className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-lg transition-colors"
-                    onClick={handleSearchClose}
-                  >
-                    <IoClose className="text-brown" size={18} />
-                  </button> */}
                     </div>
                   </div>
                 </div>
                 {/* Nav links centred in the space between the search bar and the right-side buttons */}
-                <div className="flex flex-1 items-center justify-center gap-5">
+                <div className="flex shrink-0 items-center justify-center gap-5 xl:gap-6">
                 {/* Products */}
                 <Link
                   href="/products"
-                  className={`font-medium cursor-pointer transition-colors relative hidden lg:block ${pathname === "/products"
+                  className={`font-medium whitespace-nowrap cursor-pointer transition-colors relative hidden lg:block ${pathname === "/products"
                     ? "text-[#B90647]"
                     : "text-brown hover:text-secondary"
                     }`}
@@ -582,12 +558,12 @@ const Header: React.FC<HeaderProps> = ({
                 {/* Green Financing */}
                 <Link
                   href="/green-financing"
-                  className={`flex items-center space-x-1 cursor-pointer hover:text-secondary transition-colors relative hidden lg:flex ${pathname === "/green-financing"
+                  className={`flex items-center space-x-1 whitespace-nowrap cursor-pointer hover:text-secondary transition-colors relative hidden lg:flex ${pathname === "/green-financing"
                     ? "text-[#B90647]"
                     : "text-brown"
                     }`}
                 >
-                  <span className="font-medium text-base relative">
+                  <span className="font-medium text-base relative whitespace-nowrap">
                     Green Financing
                     {pathname === "/green-financing" && (
                       <span className="absolute left-0 right-0 bottom-0 h-0.5 bg-[#B90647]"></span>
@@ -598,7 +574,7 @@ const Header: React.FC<HeaderProps> = ({
                 {/* About */}
                 <Link
                   href="/about"
-                  className={`font-medium cursor-pointer transition-colors relative hidden lg:block ${pathname === "/about"
+                  className={`font-medium whitespace-nowrap cursor-pointer transition-colors relative hidden lg:block ${pathname === "/about"
                     ? "text-[#B90647]"
                     : "text-brown hover:text-secondary"
                     }`}
@@ -758,9 +734,9 @@ const Header: React.FC<HeaderProps> = ({
 
 
             {/* Right side - User actions */}
-            <div className="flex items-center md:space-x-2 lg:space-x-4 justify-end ">
+            <div className="flex shrink-0 items-center md:space-x-2 lg:space-x-4 justify-end ">
               {/* Profile Icon - Visible on all screen sizes */}
-              {token ? <div className="flex ">
+              {token ? <div className="flex items-center lg:gap-4">
                 <div
                   ref={iconRef}
                   onClick={() => {
@@ -772,7 +748,7 @@ const Header: React.FC<HeaderProps> = ({
                       setIsUserPopoverClicked(true);
                     }
                   }}
-                  className="relative flex justify-between items-center gap-[5px] cursor-pointer"
+                  className="relative flex justify-between items-center gap-[5px] whitespace-nowrap cursor-pointer"
                 >
                   <PiUserCircleThin
                     className="text-brown hover:cursor-pointer"
@@ -790,7 +766,7 @@ const Header: React.FC<HeaderProps> = ({
                 </div>
 
                 {/* Cart Icon - Visible on all screen sizes */}
-                <div className=" flex justify-between items-center pr-2 md:pr-2 lg:pr-4 lg:mx-4 gap-[5px] cursor-pointer "
+                <div className="flex justify-between items-center pr-2 md:pr-2 lg:pr-0 lg:mx-0 gap-[5px] whitespace-nowrap cursor-pointer"
                   onClick={onClickCart}>
                   <div className="relative">
                     <CiShoppingCart

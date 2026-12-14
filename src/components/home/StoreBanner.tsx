@@ -53,6 +53,8 @@ const TRUSTED_BRANDS = [
   "Ecotherm",
   "Murfor Compact",
   "Polyglaze",
+  "Recycle Sand",
+  "Hybrid Thermal Panels"
 ];
 
 interface BannerProduct {
@@ -75,10 +77,17 @@ interface BannerProduct {
   minBuyQty?: number;
   isSameDayDelivery?: boolean;
   maxBuyQty?: number;
+  certificate?: {
+    organization?: {
+      logo?: string;
+      authorityName?: string;
+    };
+    certificateImg?: string;
+  };
 }
 
 function DeliveryIcon() {
-  return <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="18" cy="19" r="1.5" /></svg>;
+  return <svg className="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="18" cy="19" r="1.5" /></svg>;
 }
 
 function CartIcon() {
@@ -137,7 +146,41 @@ export default function StoreBanner() {
         );
         if (isMounted) {
           const allProducts: BannerProduct[] = Array.isArray(response?.data?.data) ? response.data.data : [];
-          setProducts(allProducts.filter((product) => product.isSameDayDelivery === true));
+          const sameDayProducts = allProducts.filter((product) => product.isSameDayDelivery === true);
+          setProducts(sameDayProducts);
+          setProductsLoading(false);
+
+          const productsNeedingCert = sameDayProducts.filter(
+            (product) => product.slug && !product.certificate?.organization?.logo
+          );
+          if (productsNeedingCert.length > 0) {
+            const detailResults = await Promise.allSettled(
+              productsNeedingCert.map((product) =>
+                Webservices.callGetApiWithBase(
+                  storeBannerApiBaseUrl,
+                  `${getEndpoint.GETPRODUCTWITHSLUG}/${product.slug}`
+                )
+              )
+            );
+            if (!isMounted) return;
+            const certBySlug = new Map<string, BannerProduct["certificate"]>();
+            productsNeedingCert.forEach((product, idx) => {
+              const res = detailResults[idx];
+              if (res.status === "fulfilled" && product.slug) {
+                const cert = res.value?.data?.product?.certificate;
+                if (cert) certBySlug.set(product.slug, cert);
+              }
+            });
+            if (certBySlug.size > 0) {
+              setProducts((prev) =>
+                prev.map((item) =>
+                  item.slug && certBySlug.has(item.slug)
+                    ? { ...item, certificate: certBySlug.get(item.slug) }
+                    : item
+                )
+              );
+            }
+          }
         }
       } catch {
         if (isMounted) {
@@ -281,20 +324,42 @@ export default function StoreBanner() {
     const image = product.image
       ? normalizePath(`${assetURL}/${product.image}`)
       : "/images/product-placeholder.webp";
+    const certOrg = product.certificate?.organization;
+    const certLogo = certOrg?.logo;
+    const certLogoSrc =
+      certLogo && certOrg?.authorityName !== "Others"
+        ? certLogo.startsWith("http")
+          ? certLogo
+          : normalizePath(`${assetURL}/${certLogo}`)
+        : null;
 
     return (
       <article key={productKey} role={product.slug ? "link" : undefined} tabIndex={product.slug ? 0 : undefined} onClick={(event) => { if (!(event.target as HTMLElement).closest("button") && product.slug) router.push(`/${product.slug}`); }} onKeyDown={(event) => { if (event.target === event.currentTarget && event.key === "Enter" && product.slug) router.push(`/${product.slug}`); }} className="relative flex h-full min-w-0 flex-col cursor-pointer overflow-visible rounded-[12px] border border-[#d5dcdb] bg-cream text-[#0c2a30] shadow-sm transition hover:-translate-y-[3px] hover:border-[#bb044480] hover:shadow-[0_16px_28px_-18px_rgba(12,42,48,0.35)] min-[721px]:rounded-[18px]">
         {product.isSameDayDelivery && (
-          <span className="absolute -left-[8px] top-3 z-10 flex min-h-[22px] items-center justify-center gap-1 rounded-t-[12px] bg-[#109989] px-2 py-1 text-center text-[8px] font-semibold leading-none text-white shadow-[0_3px_6px_rgba(12,42,48,0.2)] after:absolute after:bottom-0 after:right-0 after:top-0 after:w-[8px] after:bg-white after:[clip-path:polygon(100%_0,100%_100%,0_50%)] before:absolute before:left-0 before:top-full before:h-[7px] before:w-[7px] before:bg-[#07493f] before:[clip-path:polygon(0_0,100%_0,100%_100%)] min-[721px]:-left-[10px] min-[721px]:top-4 min-[721px]:min-h-[31px] min-[721px]:gap-[6px] min-[721px]:rounded-t-[17px] min-[721px]:px-3 min-[721px]:py-2 min-[721px]:text-[12px] min-[721px]:before:h-[10px] min-[721px]:before:w-[10px] min-[721px]:after:w-[11px] min-[1101px]:text-[12.5px]">
+          <span className="absolute -left-[8px] top-[10px] z-10 flex items-center justify-center gap-[5px] whitespace-nowrap rounded-none bg-[#109989] py-[5px] pl-[10px] pr-[18px] text-[9px] font-semibold leading-none text-white shadow-[0_2px_4px_rgba(12,42,48,0.18)] after:absolute after:bottom-0 after:right-0 after:top-0 after:w-[9px] after:bg-cream after:[clip-path:polygon(100%_0,100%_100%,0_50%)] before:absolute before:left-0 before:top-full before:h-[8px] before:w-[8px] before:bg-[#07493f] before:[clip-path:polygon(0_0,100%_0,100%_100%)] min-[721px]:text-[11px]">
             <DeliveryIcon /> Same-day delivery
           </span>
         )}
-        <div className="relative aspect-[1/0.58] flex-none rounded-t-[12px] bg-cream min-[721px]:aspect-[1/0.72] min-[721px]:rounded-t-[17px] min-[1101px]:aspect-[1/1.12]">
-          <img src={image} alt={name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/product-placeholder.webp"; }} className="absolute inset-[10px] h-[calc(100%-20px)] w-[calc(100%-20px)] object-contain" />
+        <div className="relative aspect-[1/0.68] flex-none rounded-t-[12px] bg-cream min-[721px]:aspect-[1/0.82] min-[721px]:rounded-t-[17px] min-[1101px]:aspect-[1/1.2]">
+          <img src={image} alt={name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/product-placeholder.webp"; }} className="absolute inset-x-[8px] top-[34px] bottom-[34px] h-[calc(100%-68px)] w-[calc(100%-16px)] object-contain min-[721px]:bottom-[44px] min-[721px]:h-[calc(100%-78px)]" />
+          {certLogoSrc && (
+            <span className="absolute bottom-[6px] right-[8px] z-10 flex h-[28px] items-center justify-center rounded-full bg-white px-[6px] py-[3px] shadow-[0_1px_4px_rgba(12,42,48,0.12)] min-[721px]:right-[10px] min-[721px]:h-[38px] min-[721px]:px-[8px] min-[721px]:py-[4px]">
+              <img
+                src={certLogoSrc}
+                alt={certOrg?.authorityName || "Certification"}
+                loading="lazy"
+                onError={(event) => {
+                  const parent = event.currentTarget.parentElement;
+                  if (parent) parent.style.display = "none";
+                }}
+                className="h-[22px] w-auto max-w-[52px] object-contain min-[721px]:h-[30px] min-[721px]:max-w-[72px]"
+              />
+            </span>
+          )}
         </div>
         <div className="flex flex-1 flex-col px-2 pb-2 pt-1 min-[721px]:px-3 min-[721px]:pb-3 min-[721px]:pt-2">
-          <h3 className="line-clamp-2 min-h-[1.9rem] text-[12px] font-bold leading-[1.2] tracking-[-0.01em] text-[#061a1f] min-[721px]:min-h-[2.35rem] min-[721px]:text-base min-[721px]:leading-[1.25]">{name}</h3>
-          {description && <p className="mt-0.5 line-clamp-1 text-[9px] text-[#5d7378] min-[721px]:text-xs">{description}</p>}
+          <h3 className="line-clamp-2 min-h-[1.75rem] text-[11px] font-medium leading-[1.25] tracking-[-0.01em] text-[#061a1f] min-[721px]:min-h-[2.1rem] min-[721px]:text-[13.5px] min-[721px]:leading-[1.25]">{name}</h3>
+          {/* {description && <p className="mt-0.5 line-clamp-1 text-[9px] text-[#5d7378] min-[721px]:text-xs">{description}</p>} */}
           {(product.packSize || product.size) && <p className="mt-0.5 text-[9px] text-[#5d7378] min-[721px]:text-[11px]">{product.packSize || product.size}</p>}
           <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-1.5 min-[721px]:gap-2 min-[721px]:pt-2.5">
             <p className="text-sm font-bold text-[#109989] min-[721px]:text-lg">
@@ -342,51 +407,51 @@ export default function StoreBanner() {
   return (
     <section aria-label="Same-day delivery in Pune" className="relative isolate overflow-hidden bg-[#bb0444] text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[size:56px_56px]" />
-      <div className="relative z-10 w-full px-5 py-[clamp(24px,3vw,48px)] max-[720px]:px-4 max-[720px]:pt-5 max-[720px]:pb-7 min-[1101px]:px-5 min-[1101px]:py-[clamp(14px,2.4vh,36px)] min-[1480px]:px-[calc(50vw_-_720px)]">
-        <div className="grid items-center gap-5 max-[720px]:gap-6 min-[1101px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[1101px]:gap-[clamp(24px,2.4vw,44px)]">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 pt-5 pb-7 min-[721px]:px-6 min-[721px]:py-[clamp(24px,3vw,48px)] min-[1101px]:px-12 min-[1101px]:py-[clamp(14px,2.4vh,36px)] lg:px-[100px]">
+        <div className="grid items-center gap-5 max-[720px]:gap-6 min-[1101px]:grid-cols-[minmax(0,4.6fr)_minmax(0,7.4fr)] min-[1101px]:gap-[clamp(24px,2.4vw,44px)]">
           <div className="min-w-0 max-[1100px]:contents min-[1101px]:flex min-[1101px]:max-w-[640px] min-[1101px]:flex-col min-[1101px]:items-start min-[1101px]:justify-center min-[1101px]:gap-[14px]">
-            <h1 className="order-2 max-w-[640px] text-balance text-[26px] font-semibold leading-[1.02] tracking-[-0.035em] min-[721px]:text-[40px] min-[1101px]:mt-5 min-[1101px]:mb-[14px] min-[1101px]:text-[clamp(36px,3.9vw,60px)]">
-              Sustainable<br /><span className="min-[1101px]:whitespace-nowrap">Building Materials.</span><br /><span className="min-[1101px]:whitespace-nowrap text-[#8fe3d6]">Delivered Today.</span>
+            <h1 className="order-2 max-w-[640px] text-balance text-[clamp(30px,8.8vw,46px)] font-semibold leading-[1.08] tracking-[-0.035em] min-[721px]:max-[1100px]:max-w-none min-[721px]:max-[1100px]:whitespace-nowrap min-[721px]:max-[1100px]:text-[clamp(28px,4vw,44px)] min-[1101px]:mt-5 min-[1101px]:mb-[14px] min-[1101px]:leading-[1.05] min-[1101px]:text-[clamp(34px,3.4vw,52px)]">
+              Sustainable <br className="min-[721px]:max-[1100px]:hidden" /><span className="min-[1101px]:whitespace-nowrap">Building Materials.</span> <br className="min-[721px]:max-[1100px]:hidden" /><span className="min-[1101px]:whitespace-nowrap text-[#8fe3d6]">Delivered Today.</span>
             </h1>
-            <p className="order-3 max-w-[31em] text-[12px] leading-[1.3] text-white/[0.88] min-[721px]:text-base min-[721px]:leading-[1.55] min-[1101px]:text-[clamp(16px,1.15vw,18px)]">
-              Source certified building materials from<br className="hidden max-[720px]:block" /> verified vendors in your city. Shop sustainable<br className="hidden max-[720px]:block" /> products online with same day delivery on<br className="hidden max-[720px]:block" /> selected products.
+            <p className="order-3 max-w-[31em] max-[720px]:max-w-none max-[720px]:text-[clamp(14px,3.85vw,17px)] max-[720px]:leading-[1.45] text-white/[0.88] min-[721px]:max-[1100px]:max-w-none min-[721px]:text-base min-[721px]:leading-[1.55] min-[1101px]:text-[clamp(15px,1.1vw,17px)]">
+              Source certified building materials from <br className="hidden max-[720px]:block" />verified vendors in your city. Shop <br className="hidden max-[720px]:block" />sustainable products online with same day <br className="hidden max-[720px]:block" />delivery on selected products.
             </p>
-            <div className="order-6 grid gap-2 min-[721px]:flex min-[721px]:flex-wrap min-[721px]:gap-3 min-[1101px]:mt-8">
-              <Link href="/products?sameDayDelivery=true" className="group inline-flex h-[38px] items-center justify-center gap-[10px] rounded-full bg-[#109989] px-[26px] text-[12px] font-semibold text-white transition hover:bg-[#0b7a6d] hover:-translate-y-px active:scale-[0.98] min-[721px]:h-[52px] min-[721px]:text-base">
+            <div className="order-6 grid grid-cols-2 gap-2 min-[721px]:flex min-[721px]:flex-wrap min-[721px]:gap-3 min-[1101px]:mt-[26px] min-[1101px]:flex-nowrap">
+              <Link href="/products?sameDayDelivery=true" className="group inline-flex h-[38px] items-center justify-center gap-[10px] whitespace-nowrap rounded-full bg-[#109989] px-2 text-[clamp(10.5px,2.9vw,12px)] font-semibold text-white transition hover:bg-[#0b7a6d] hover:-translate-y-px active:scale-[0.98] min-[721px]:h-[52px] min-[721px]:px-[26px] min-[721px]:text-base min-[1101px]:h-[46px] min-[1101px]:gap-2 min-[1101px]:px-[18px] min-[1101px]:text-[14px]">
                 Shop Same Day Delivery
-                <svg className="h-[20px] w-[20px] shrink-0 rounded-full bg-white/20 p-[4px] transition-transform group-hover:translate-x-1 min-[721px]:h-[26px] min-[721px]:w-[26px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                <svg className="h-[20px] w-[20px] shrink-0 rounded-full bg-white/20 p-[4px] transition-transform group-hover:translate-x-1 max-[720px]:hidden min-[721px]:h-[26px] min-[721px]:w-[26px] min-[1101px]:h-[22px] min-[1101px]:w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </Link>
-              <button type="button" onClick={() => window.dispatchEvent(new Event("hubeco:open-boq-modal"))} className="inline-flex h-[38px] items-center justify-center gap-[10px] rounded-full border-[1.5px] border-white bg-transparent px-[26px] text-[12px] font-semibold text-white transition hover:bg-white hover:text-[#bb0444] active:scale-[0.98] min-[721px]:h-[52px] min-[721px]:text-base">
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M12 18v-6m-3 3 3-3 3 3" /></svg>
+              <button type="button" onClick={() => window.dispatchEvent(new Event("hubeco:open-boq-modal"))} className="inline-flex h-[38px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-[1.5px] border-white bg-transparent px-2 text-[clamp(10.5px,2.9vw,12px)] font-semibold text-white transition hover:bg-white hover:text-[#bb0444] active:scale-[0.98] min-[721px]:h-[52px] min-[721px]:gap-[10px] min-[721px]:px-[26px] min-[721px]:text-base min-[1101px]:h-[46px] min-[1101px]:gap-2 min-[1101px]:px-[18px] min-[1101px]:text-[14px]">
+                <svg className="h-3.5 w-3.5 shrink-0 min-[721px]:h-5 min-[721px]:w-5 min-[1101px]:h-[18px] min-[1101px]:w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M12 18v-6m-3 3 3-3 3 3" /></svg>
                 Submit BOQ
               </button>
             </div>
-            <ul className="order-8 mt-0 grid grid-cols-1 gap-x-7 gap-y-[14px] border-t border-white/30 pt-2 max-[720px]:hidden min-[721px]:max-[1100px]:grid-cols-2 min-[1101px]:mt-9 min-[1281px]:grid-cols-[auto_auto] min-[1281px]:justify-between">
+            <ul className="order-8 mt-0 grid w-full grid-cols-1 gap-x-5 gap-y-[14px] border-t border-white/[0.28] pt-6 max-[720px]:hidden min-[721px]:max-[1100px]:grid-cols-2 min-[1101px]:mt-8 min-[1281px]:grid-cols-[auto_auto] min-[1281px]:justify-between">
               {([
                 ["shield", "Sourced from multiple vendors"],
                 ["clock", "Same-day delivery"],
                 ["badge", "Genuine and certified"],
                 ["leaf", "Lower carbon footprint"],
               ] as const).map(([kind, label]) => (
-                <li key={kind} className="flex min-h-10 items-center gap-3 whitespace-nowrap text-[15px] font-medium">
-                  <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-white text-[#bb0444]"><TrustIcon kind={kind} /></span>{label}
+                <li key={kind} className="flex min-h-9 items-center gap-[10px] whitespace-nowrap text-[14px] font-medium">
+                  <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-white text-[#bb0444]"><TrustIcon kind={kind} /></span>{label}
                 </li>
               ))}
             </ul>
           </div>
 
           <div className="min-w-0 max-[1100px]:order-7 rounded-[22px] border border-[#0c2a301f] bg-cream p-[14px] text-[#0c2a30] shadow-[0_1px_2px_rgba(12,42,48,0.05),0_24px_48px_-24px_rgba(12,42,48,0.18)] min-[721px]:rounded-[26px] min-[1101px]:p-[clamp(14px,1.4vw,22px)]">
-            <div className="flex flex-col gap-2 min-[721px]:flex-row min-[721px]:items-center min-[721px]:justify-between min-[721px]:gap-3">
-              <div className="flex h-11 w-full min-w-[200px] items-center justify-between rounded-full bg-[#bb0444] px-5 text-[15px] font-semibold text-white min-[721px]:w-auto">
-                <span className="flex items-center gap-3"><LocationPinIcon className="h-[18px] w-[18px]" />Pune</span>
+            <div className="mb-2.5 flex flex-row items-center justify-between gap-2 min-[721px]:mb-0 min-[721px]:gap-3">
+              <div className="flex h-9 w-[38%] min-w-[108px] shrink-0 items-center justify-between rounded-full bg-[#bb0444] px-4 text-[13px] font-semibold text-white min-[721px]:h-11 min-[721px]:w-auto min-[721px]:min-w-[200px] min-[721px]:px-5 min-[721px]:text-[15px]">
+                <span className="flex items-center gap-1.5 min-[721px]:gap-3"><LocationPinIcon className="h-4 w-4 min-[721px]:h-[18px] min-[721px]:w-[18px]" />Pune</span>
                 {/* Hidden for now: no other cities to pick yet */}
                 {/* <ChevronDownIcon /> */}
               </div>
-              <form className="flex min-h-[38px] min-w-0 items-center gap-1 rounded-full border border-[#0c2a301f] bg-[#fffef8] p-[3px] transition-[box-shadow,border-color] focus-within:border-[#bb0444] focus-within:shadow-[0_0_0_3px_rgba(187,4,68,0.14)] min-[721px]:ml-auto min-[721px]:w-full min-[721px]:max-w-[300px]" onSubmit={checkPin}>
+              <form className="flex min-h-[36px] min-w-0 flex-1 items-center gap-1 rounded-full border border-[#0c2a301f] bg-[#fffef8] p-[3px] transition-[box-shadow,border-color] focus-within:border-[#bb0444] focus-within:shadow-[0_0_0_3px_rgba(187,4,68,0.14)] min-[721px]:ml-auto min-[721px]:min-h-[38px] min-[721px]:w-full min-[721px]:max-w-[300px]" onSubmit={checkPin}>
                 <label htmlFor="store-banner-pin" className="sr-only">Enter PIN code to check delivery</label>
-                <LocationPinIcon className="ml-3 h-4 w-4 shrink-0 text-[#109989]" />
-                <input id="store-banner-pin" inputMode="numeric" maxLength={6} value={pin} onChange={(event) => { setPin(event.target.value.replace(/\D/g, "").slice(0, 6)); setHasCheckedPin(false); }} placeholder="Enter PIN code" autoComplete="postal-code" className="h-[30px] min-w-0 flex-1 bg-transparent px-2 py-0 text-[13px] outline-none placeholder:text-[#718287]" />
-                <button type="submit" disabled={pin.length !== 6 || checkingPin} className="h-[30px] shrink-0 rounded-full bg-[#bb0444] px-[14px] py-0 text-[13px] font-semibold text-white transition-colors hover:bg-[#9a0337] disabled:opacity-60">{checkingPin ? "Checking…" : "Check delivery"}</button>
+                <LocationPinIcon className="ml-3 hidden h-4 w-4 shrink-0 text-[#109989] min-[721px]:block" />
+                <input id="store-banner-pin" inputMode="numeric" maxLength={6} value={pin} onChange={(event) => { setPin(event.target.value.replace(/\D/g, "").slice(0, 6)); setHasCheckedPin(false); }} placeholder="Enter PIN code" autoComplete="postal-code" className="h-[30px] min-w-0 flex-1 bg-transparent pl-3 pr-1 py-0 text-[12px] outline-none placeholder:text-[#718287] min-[721px]:px-2 min-[721px]:text-[13px]" />
+                <button type="submit" disabled={pin.length !== 6 || checkingPin} className="h-[30px] shrink-0 rounded-full bg-[#bb0444] px-3 py-0 text-[12px] font-semibold text-white transition-colors hover:bg-[#9a0337] disabled:opacity-60 min-[721px]:px-[14px] min-[721px]:text-[13px]">{checkingPin ? "Checking…" : <><span className="min-[721px]:hidden">Check</span><span className="hidden min-[721px]:inline">Check delivery</span></>}</button>
               </form>
             </div>
             {hasCheckedPin && <p className={`mb-3 text-right text-xs font-semibold ${deliveryAvailable ? "text-[#087f72]" : "text-[#bb0444]"}`} role="status">{deliveryAvailable ? "Delivery is available in your area." : "Delivery is not available in your area."}</p>}
@@ -399,7 +464,7 @@ export default function StoreBanner() {
                 {Array.from({ length: 4 }).map((_, index) => (
                   <div
                     key={index}
-                    className="flex flex-col overflow-hidden rounded-[12px] border border-[#d5dcdb] bg-cream shadow-sm min-[721px]:rounded-[18px]"
+                    className={`flex flex-col overflow-hidden rounded-[12px] border border-[#d5dcdb] bg-cream shadow-sm min-[721px]:rounded-[18px] ${index >= 2 ? "max-[720px]:hidden" : ""}`}
                   >
                     <div className="aspect-[1/0.58] w-full animate-pulse bg-[#e6eceb] min-[721px]:aspect-[1/0.72] min-[1101px]:aspect-[1/1.12]" />
                     <div className="flex flex-1 flex-col gap-1.5 px-2 pb-2 pt-2 min-[721px]:gap-2 min-[721px]:px-3 min-[721px]:pb-3 min-[721px]:pt-2.5">
@@ -417,12 +482,29 @@ export default function StoreBanner() {
               </div>
             ) : products.length > 0 ? (
               isMobileViewport ? (
-                <div className="grid grid-cols-2 gap-x-2 gap-y-3">
-                  {products.slice(0, 4).map((product, index) => renderProductCard(product, index))}
+                <div className="min-w-0 overflow-hidden">
+                  <Swiper
+                    key="mobile-swiper"
+                    modules={[Autoplay]}
+                    slidesPerView={2}
+                    slidesPerGroup={1}
+                    spaceBetween={8}
+                    speed={800}
+                    loop={products.length > 2}
+                    autoplay={products.length > 2 ? { delay: 2500, disableOnInteraction: false, pauseOnMouseEnter: true } : false}
+                    className="!overflow-visible !pl-[8px] !py-1"
+                  >
+                    {(products.length > 2 && products.length < 4 ? [...products, ...products] : products).map((product, index) => (
+                      <SwiperSlide key={`${product.variantId || product.productId || product.slug || "product"}-m-${index}`}>
+                        {renderProductCard(product, index)}
+                      </SwiperSlide>
+                    ))}
+                  </Swiper>
                 </div>
               ) : (
                 <div className="min-w-0 overflow-hidden">
                   <Swiper
+                    key="desktop-swiper"
                     modules={[Autoplay]}
                     slidesPerView={4}
                     slidesPerGroup={1}
@@ -448,32 +530,26 @@ export default function StoreBanner() {
       </div>
 
       <div className="relative z-10 bg-[#fffef8] text-[#102d32]">
-        <div className="mx-auto grid max-w-[1440px] gap-5 px-4 py-6 sm:px-6 min-[1101px]:grid-cols-[auto_auto_1fr] min-[1101px]:items-center min-[1101px]:gap-8 min-[1101px]:px-5 min-[1101px]:py-[22px]">
+        <div className="mx-auto grid max-w-[1440px] gap-5 px-4 py-6 sm:px-6 min-[1101px]:grid-cols-[auto_auto_1fr] min-[1101px]:items-center min-[1101px]:gap-8 min-[1101px]:px-12 min-[1101px]:py-[clamp(12px,2vh,22px)] lg:px-[100px]">
           <div className="flex min-w-0 flex-col gap-3 border-b border-[#dfe4e4] pb-4 min-[721px]:flex-row min-[721px]:items-center min-[721px]:gap-6 min-[1101px]:justify-between min-[1101px]:gap-4 min-[1101px]:border-b-0 min-[1101px]:border-r min-[1101px]:pb-0 min-[1101px]:pr-7">
             <h2 className="shrink-0 text-base font-bold leading-tight sm:text-lg min-[1101px]:max-w-44">Certified products aligned with</h2>
             <div className="grid grid-cols-3 items-stretch text-center text-[10px] font-semibold min-[721px]:flex-1 min-[1101px]:flex min-[1101px]:flex-none min-[1101px]:items-center min-[1101px]:gap-3">
               {[
-                { name: "GreenPro", src: "/images/home/hero/greenpro.png" },
-                { name: "GRIHA", src: "/images/home/hero/griha.png" },
-                { name: "EPD" },
+                { name: "GreenPro", src: "/images/home/hero/greenpro.png", showLabel: true },
+                { name: "GRIHA", src: "/images/home/hero/griha.png", showLabel: true },
+                { name: "EPD", src: "/images/home/hero/epd.png", showLabel: false },
               ].map((item) => (
                 <div
                   key={item.name}
                   className="flex flex-col items-center justify-center gap-1 border-l border-[#dfe4e4] px-2 first:border-l-0 min-[721px]:min-w-16 min-[721px]:px-3 min-[1101px]:px-2 min-[1101px]:first:border-l"
                 >
-                  {item.src ? (
-                    <>
-                      <img
-                        src={item.src}
-                        alt={item.name}
-                        className="h-9 w-auto max-w-20 object-contain sm:h-10"
-                      />
-                      <span className="text-[10px] font-semibold leading-tight text-[#102d32]">
-                        {item.name}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="flex h-9 items-center justify-center text-xs font-bold tracking-wide text-[#102d32] sm:h-10">
+                  <img
+                    src={item.src}
+                    alt={item.name}
+                    className="h-9 w-auto max-w-24 object-contain sm:h-10"
+                  />
+                  {item.showLabel && (
+                    <span className="text-[10px] font-semibold leading-tight text-[#102d32]">
                       {item.name}
                     </span>
                   )}
@@ -486,7 +562,7 @@ export default function StoreBanner() {
             <div className="w-full min-w-0 flex-1 overflow-hidden font-[family-name:var(--poppins)] text-sm font-bold italic text-[#87999c] min-[721px]:text-base min-[1101px]:text-lg">
               <div className="logo-marquee flex w-max items-center hover:[animation-play-state:paused]">
                 {[...TRUSTED_BRANDS, ...TRUSTED_BRANDS].map((name, index) => (
-                  <span key={`${name}-${index}`} className="shrink-0 whitespace-nowrap px-4 min-[721px]:px-5">
+                  <span key={`${name}-${index}`} className="shrink-0 whitespace-nowrap px-2">
                     {name}
                   </span>
                 ))}

@@ -18,9 +18,7 @@ import "swiper/css";
 
 const TRUSTED_BRANDS = [
   "Saint-Gobain",
-  "ULTRATECH",
   "Gyproc",
-  "Dalmia",
   "Wricks",
   "Banko Bio",
   "Pen Foundation",
@@ -427,7 +425,7 @@ export default function StoreBanner() {
             <h1 className="order-2 max-w-[640px] text-balance text-[clamp(30px,8.8vw,46px)] font-semibold leading-[1.08] tracking-[-0.035em] min-[721px]:max-[1100px]:max-w-none min-[721px]:max-[1100px]:whitespace-nowrap min-[721px]:max-[1100px]:text-[clamp(28px,4vw,44px)] min-[1101px]:mt-5 min-[1101px]:mb-[14px] min-[1101px]:leading-[1.05] min-[1101px]:text-[clamp(34px,3.4vw,52px)]">
               Sustainable <br className="min-[721px]:max-[1100px]:hidden" /><span className="min-[1101px]:whitespace-nowrap">Building Materials.</span> <br className="min-[721px]:max-[1100px]:hidden" /><span className="min-[1101px]:whitespace-nowrap text-[#8fe3d6]">Delivered Today.</span>
             </h1>
-            <p className="order-3 max-w-[31em] max-[720px]:max-w-none max-[720px]:text-[clamp(14px,3.85vw,17px)] max-[720px]:leading-[1.45] text-white/[0.88] min-[721px]:max-[1100px]:max-w-none min-[721px]:text-base min-[721px]:leading-[1.55] min-[1101px]:text-[clamp(15px,1.1vw,17px)]">
+            <p className="order-3 max-w-[31em] max-[720px]:max-w-none max-[720px]:text-center max-[720px]:text-[clamp(14px,3.85vw,17px)] max-[720px]:leading-[1.45] text-white/[0.88] min-[721px]:max-[1100px]:max-w-none min-[721px]:text-base min-[721px]:leading-[1.55] min-[1101px]:text-[clamp(15px,1.1vw,17px)]">
               Source certified building materials from <br className="hidden max-[720px]:block" />verified vendors in your city. Shop <br className="hidden max-[720px]:block" />sustainable products online with same day <br className="hidden max-[720px]:block" />delivery on selected products.
             </p>
             <div className="order-6 grid grid-cols-2 gap-2 min-[721px]:flex min-[721px]:flex-wrap min-[721px]:gap-3 min-[1101px]:mt-[26px] min-[1101px]:flex-nowrap">

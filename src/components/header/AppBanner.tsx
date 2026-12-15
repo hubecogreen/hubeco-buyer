@@ -36,18 +36,15 @@ const AppBanner = () => {
   };
 
   return (
-    <div className="relative w-full h-10 bg-primary flex items-center justify-center gap-3 px-10">
-      <span className="text-cream text-xs md:text-sm font-medium whitespace-nowrap">
-        Download Hubeco App
-      </span>
+    <div className="relative w-full h-10 bg-primary flex items-center justify-center px-10">
       {/* Same action as the hero "Get Hubeco App" button: opens the global AppInstallPopup */}
       <button
         type="button"
         onClick={() => window.dispatchEvent(new Event("hubeco:open-install-popup"))}
         className="flex items-center gap-1.5 bg-cream text-primary rounded-[4px] px-3 py-1 text-xs md:text-sm font-medium whitespace-nowrap cursor-pointer"
       >
-        <Download size={16} aria-hidden="true" />
         Get Hubeco App
+        <Download size={16} aria-hidden="true" />
       </button>
       <button
         type="button"

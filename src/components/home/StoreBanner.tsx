@@ -349,13 +349,13 @@ export default function StoreBanner() {
         : null;
 
     return (
-      <article key={productKey} role={product.slug ? "link" : undefined} tabIndex={product.slug ? 0 : undefined} onClick={(event) => { if (!(event.target as HTMLElement).closest("button") && product.slug) router.push(`/${product.slug}`); }} onKeyDown={(event) => { if (event.target === event.currentTarget && event.key === "Enter" && product.slug) router.push(`/${product.slug}`); }} className="relative flex h-full min-w-0 flex-col cursor-pointer overflow-visible rounded-[12px] border border-[#d5dcdb] bg-cream text-[#0c2a30] shadow-sm transition hover:-translate-y-[3px] hover:border-[#bb044480] hover:shadow-[0_16px_28px_-18px_rgba(12,42,48,0.35)] min-[721px]:rounded-[18px]">
+      <article key={productKey} role={product.slug ? "link" : undefined} tabIndex={product.slug ? 0 : undefined} onClick={(event) => { if (!(event.target as HTMLElement).closest("button, [data-no-nav]") && product.slug) router.push(`/${product.slug}`); }} onKeyDown={(event) => { if (event.target === event.currentTarget && event.key === "Enter" && product.slug) router.push(`/${product.slug}`); }} className="relative flex h-full min-w-0 flex-col cursor-pointer overflow-visible rounded-[12px] border border-[#d5dcdb] bg-cream text-[#0c2a30] shadow-sm transition hover:-translate-y-[3px] hover:border-[#bb044480] hover:shadow-[0_16px_28px_-18px_rgba(12,42,48,0.35)] min-[721px]:rounded-[18px]">
         {product.isSameDayDelivery && (
           <span className="absolute -left-[8px] top-[10px] z-10 flex items-center justify-center gap-[5px] whitespace-nowrap rounded-none bg-[#109989] py-[5px] pl-[10px] pr-[18px] text-[9px] font-semibold leading-none text-white shadow-[0_2px_4px_rgba(12,42,48,0.18)] after:absolute after:bottom-0 after:right-0 after:top-0 after:w-[9px] after:bg-cream after:[clip-path:polygon(100%_0,100%_100%,0_50%)] before:absolute before:left-0 before:top-full before:h-[8px] before:w-[8px] before:bg-[#07493f] before:[clip-path:polygon(0_0,100%_0,100%_100%)] min-[721px]:text-[11px]">
             <DeliveryIcon /> Same-day delivery
           </span>
         )}
-        <div className="relative aspect-[1/0.68] flex-none rounded-t-[12px] bg-cream min-[721px]:aspect-[1/0.82] min-[721px]:rounded-t-[17px] min-[1101px]:aspect-[1/1.2]">
+        <div className="relative aspect-[1/0.95] flex-none rounded-t-[12px] bg-cream min-[721px]:aspect-[1/0.82] min-[721px]:rounded-t-[17px] min-[1101px]:aspect-[1/1.2]">
           <img src={image} alt={name} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/product-placeholder.webp"; }} className="absolute inset-x-[8px] top-[34px] bottom-[34px] h-[calc(100%-68px)] w-[calc(100%-16px)] object-contain min-[721px]:bottom-[44px] min-[721px]:h-[calc(100%-78px)]" />
           {certLogoSrc && (
             <span className="absolute bottom-[6px] right-[8px] z-10 flex h-[28px] items-center justify-center rounded-full bg-white px-[6px] py-[3px] shadow-[0_1px_4px_rgba(12,42,48,0.12)] min-[721px]:right-[10px] min-[721px]:h-[38px] min-[721px]:px-[8px] min-[721px]:py-[4px]">
@@ -380,7 +380,7 @@ export default function StoreBanner() {
              <span className = "font-['Inter',sans-serif]"> ₹ </span> {price != null ? Number(price).toLocaleString("en-IN") : "—"} 
               {unit && <small className="ml-1 text-[10px] font-normal text-[#5d7378]">/ {unit}</small>}
             </p>
-            <div className="flex h-[22px] items-center overflow-hidden rounded-full border border-[#0c2a301f] text-[11px] font-semibold min-[721px]:h-[26px] min-[721px]:text-sm" aria-label={`Quantity for ${name}`}>
+            <div data-no-nav className="flex h-[22px] items-center overflow-hidden rounded-full border border-[#0c2a301f] text-[11px] font-semibold min-[721px]:h-[26px] min-[721px]:text-sm" aria-label={`Quantity for ${name}`}>
               <button
                 className="h-full w-[18px] hover:bg-[#f4f7f6] disabled:cursor-not-allowed disabled:opacity-40 min-[721px]:w-[22px]"
                 type="button"
@@ -480,7 +480,7 @@ export default function StoreBanner() {
                     key={index}
                     className={`flex flex-col overflow-hidden rounded-[12px] border border-[#d5dcdb] bg-cream shadow-sm min-[721px]:rounded-[18px] ${index >= 2 ? "max-[720px]:hidden" : ""}`}
                   >
-                    <div className="aspect-[1/0.58] w-full animate-pulse bg-[#e6eceb] min-[721px]:aspect-[1/0.72] min-[1101px]:aspect-[1/1.12]" />
+                    <div className="aspect-[1/0.95] w-full animate-pulse bg-[#e6eceb] min-[721px]:aspect-[1/0.72] min-[1101px]:aspect-[1/1.12]" />
                     <div className="flex flex-1 flex-col gap-1.5 px-2 pb-2 pt-2 min-[721px]:gap-2 min-[721px]:px-3 min-[721px]:pb-3 min-[721px]:pt-2.5">
                       <div className="h-3.5 w-4/5 animate-pulse rounded bg-[#e6eceb] min-[721px]:h-4" />
                       <div className="h-3.5 w-3/5 animate-pulse rounded bg-[#e6eceb] min-[721px]:h-4" />

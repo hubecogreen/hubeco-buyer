@@ -147,39 +147,54 @@ export default function StoreBanner() {
         if (isMounted) {
           const allProducts: BannerProduct[] = Array.isArray(response?.data?.data) ? response.data.data : [];
           const sameDayProducts = allProducts.filter((product) => product.isSameDayDelivery === true);
-          setProducts(sameDayProducts);
+
+          const certCacheKey = "hubeco_banner_certs_v1";
+          let cachedCerts: Record<string, BannerProduct["certificate"]> = {};
+          try {
+            const raw = sessionStorage.getItem(certCacheKey);
+            if (raw) cachedCerts = JSON.parse(raw) || {};
+          } catch {
+            // ignore storage errors
+          }
+
+          const hydratedProducts = sameDayProducts.map((product) =>
+            !product.certificate?.organization?.logo && product.slug && cachedCerts[product.slug]
+              ? { ...product, certificate: cachedCerts[product.slug] }
+              : product
+          );
+
+          setProducts(hydratedProducts);
           setProductsLoading(false);
 
-          const productsNeedingCert = sameDayProducts.filter(
+          const productsNeedingCert = hydratedProducts.filter(
             (product) => product.slug && !product.certificate?.organization?.logo
           );
-          if (productsNeedingCert.length > 0) {
-            const detailResults = await Promise.allSettled(
-              productsNeedingCert.map((product) =>
-                Webservices.callGetApiWithBase(
-                  storeBannerApiBaseUrl,
-                  `${getEndpoint.GETPRODUCTWITHSLUG}/${product.slug}`
-                )
-              )
-            );
-            if (!isMounted) return;
-            const certBySlug = new Map<string, BannerProduct["certificate"]>();
-            productsNeedingCert.forEach((product, idx) => {
-              const res = detailResults[idx];
-              if (res.status === "fulfilled" && product.slug) {
-                const cert = res.value?.data?.product?.certificate;
-                if (cert) certBySlug.set(product.slug, cert);
-              }
-            });
-            if (certBySlug.size > 0) {
-              setProducts((prev) =>
-                prev.map((item) =>
-                  item.slug && certBySlug.has(item.slug)
-                    ? { ...item, certificate: certBySlug.get(item.slug) }
-                    : item
-                )
-              );
-            }
+          for (const product of productsNeedingCert) {
+            const slug = product.slug;
+            if (!slug) continue;
+            void Webservices.callGetApiWithBase(
+              storeBannerApiBaseUrl,
+              `${getEndpoint.GETPRODUCTWITHSLUG}/${slug}`
+            )
+              .then((res) => {
+                if (!isMounted) return;
+                const cert = res?.data?.product?.certificate;
+                if (!cert) return;
+                cachedCerts[slug] = cert;
+                try {
+                  sessionStorage.setItem(certCacheKey, JSON.stringify(cachedCerts));
+                } catch {
+                  // ignore storage errors
+                }
+                setProducts((prev) =>
+                  prev.map((item) =>
+                    item.slug === slug ? { ...item, certificate: cert } : item
+                  )
+                );
+              })
+              .catch(() => {
+                // ignore per-product cert lookup failures
+              });
           }
         }
       } catch {
@@ -341,13 +356,12 @@ export default function StoreBanner() {
           </span>
         )}
         <div className="relative aspect-[1/0.68] flex-none rounded-t-[12px] bg-cream min-[721px]:aspect-[1/0.82] min-[721px]:rounded-t-[17px] min-[1101px]:aspect-[1/1.2]">
-          <img src={image} alt={name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/product-placeholder.webp"; }} className="absolute inset-x-[8px] top-[34px] bottom-[34px] h-[calc(100%-68px)] w-[calc(100%-16px)] object-contain min-[721px]:bottom-[44px] min-[721px]:h-[calc(100%-78px)]" />
+          <img src={image} alt={name} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/product-placeholder.webp"; }} className="absolute inset-x-[8px] top-[34px] bottom-[34px] h-[calc(100%-68px)] w-[calc(100%-16px)] object-contain min-[721px]:bottom-[44px] min-[721px]:h-[calc(100%-78px)]" />
           {certLogoSrc && (
             <span className="absolute bottom-[6px] right-[8px] z-10 flex h-[28px] items-center justify-center rounded-full bg-white px-[6px] py-[3px] shadow-[0_1px_4px_rgba(12,42,48,0.12)] min-[721px]:right-[10px] min-[721px]:h-[38px] min-[721px]:px-[8px] min-[721px]:py-[4px]">
               <img
                 src={certLogoSrc}
                 alt={certOrg?.authorityName || "Certification"}
-                loading="lazy"
                 onError={(event) => {
                   const parent = event.currentTarget.parentElement;
                   if (parent) parent.style.display = "none";

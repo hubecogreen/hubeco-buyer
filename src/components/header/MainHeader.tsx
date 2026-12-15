@@ -411,9 +411,11 @@ const Header: React.FC<HeaderProps> = ({
       className="relative flex items-center justify-center w-11 h-11 shrink-0 text-[#0b7a6d] hover:text-primary transition-colors"
     >
       <ShoppingCart size={26} strokeWidth={2} />
-      <span className="absolute top-0 right-0 bg-[#BB0444] text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-semibold leading-none">
-        {Number(cartCountV) > 0 ? cartCountV : 0}
-      </span>
+      {Number(cartCountV) > 0 && (
+        <span className="absolute top-0 right-0 bg-[#BB0444] text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-semibold leading-none">
+          {cartCountV}
+        </span>
+      )}
     </button>
   );
 

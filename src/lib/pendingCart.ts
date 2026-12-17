@@ -46,11 +46,9 @@ export function safeRedirectPath(value: string | null | undefined, fallback = "/
  */
 export function addToCartAsGuest(
   product: string,
-  quantity: number,
-  notify?: (message: string) => void
+  quantity: number
 ) {
   savePendingCartItem(product, quantity);
   // Header badge reads this cookie; the server cart replaces it after login.
   setCookie("CartCount", readPendingCart().length);
-  notify?.("Product Added to Cart Successfully");
 }

@@ -64,13 +64,6 @@ export default function RecentlyViewed() {
             handleCartApiError(result?.errorData, id);
           } else {
             setCookie('CartCount',result?.data?.items.length)
-            toast.success("Product Added to Cart Successfully",{
-              iconTheme: {
-                primary: "#439787",
-                secondary: "#FFFAEE",
-              },
-              duration: 3000
-            });
           }
         } catch (error) {
          // // console.log(error);

@@ -262,7 +262,7 @@ export default function StoreBanner() {
     }
 
     if (!getCookie("token")) {
-      addToCartAsGuest(variantId, quantity, (message) => toast.success(message));
+      addToCartAsGuest(variantId, quantity);
       return;
     }
 
@@ -293,10 +293,6 @@ export default function StoreBanner() {
       }
 
       setCookie("CartCount", result.data.items?.length ?? 0);
-      toast.success("Product Added to Cart Successfully", {
-        iconTheme: { primary: "#439787", secondary: "#FFFAEE" },
-        duration: 3000,
-      });
       router.refresh();
     } catch (error: any) {
       const response = error?.response;
@@ -354,7 +350,7 @@ export default function StoreBanner() {
             <DeliveryIcon /> Same-day delivery
           </span>
         )}
-        <div className="relative aspect-[1/0.95] flex-none rounded-t-[12px] bg-cream min-[721px]:aspect-[1/0.82] min-[721px]:rounded-t-[17px] min-[1101px]:aspect-[1/1.2]">
+        <div className="relative aspect-[1/0.95] flex-none rounded-t-[12px] bg-cream min-[721px]:aspect-[1/1] min-[721px]:rounded-t-[17px] min-[1101px]:aspect-[1/1.2]">
           <img src={image} alt={name} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/images/product-placeholder.webp"; }} className="absolute inset-x-[8px] top-[34px] bottom-[34px] h-[calc(100%-68px)] w-[calc(100%-16px)] object-contain min-[721px]:bottom-[44px] min-[721px]:h-[calc(100%-78px)]" />
           {certLogoSrc && (
             <span className="absolute bottom-[6px] right-[8px] z-10 flex h-[28px] items-center justify-center rounded-full bg-white px-[6px] py-[3px] shadow-[0_1px_4px_rgba(12,42,48,0.12)] min-[721px]:right-[10px] min-[721px]:h-[38px] min-[721px]:px-[8px] min-[721px]:py-[4px]">

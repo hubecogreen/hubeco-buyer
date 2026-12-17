@@ -176,13 +176,6 @@ export default function SimilarProducts({ childIds,currentId }: SimilarProductsP
             handleCartApiError(result?.errorData, id);
           } else {
             setCookie('CartCount',result?.data?.items.length)
-            toast.success("Product Added to Cart Successfully",{
-              iconTheme: {
-                primary: "#439787",
-                secondary: "#FFFAEE",
-              },
-              duration: 3000
-            });
             router.refresh()
           }
         } catch (error:any) {

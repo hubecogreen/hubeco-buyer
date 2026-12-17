@@ -630,7 +630,7 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
   const addToCart = async (id?: any) => {
     // Guest: keep the item and continue after login (see lib/pendingCart.ts)
     if (!getCookie("token")) {
-      addToCartAsGuest(id, quantity, (m) => toast.success(m));
+      addToCartAsGuest(id, quantity);
       return;
     }
     const payloadData = {
@@ -652,13 +652,6 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
       } else {
         // // console.log('vewrhy',result?.data)
         setCookie("CartCount", result?.data?.items.length);
-        toast.success("Product Added to Cart Successfully", {
-          iconTheme: {
-            primary: "#439787",
-            secondary: "#FFFAEE",
-          },
-          duration: 3000,
-        });
         // router.push('/cart')
         router.refresh();
         // window.location.reload();

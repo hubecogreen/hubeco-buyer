@@ -193,7 +193,7 @@ const ProductCard = ({
   const addToCart = async (id?: any) => {
     // Guest: keep the item and continue after login (see lib/pendingCart.ts)
     if (!getCookie("token")) {
-      addToCartAsGuest(id, quantity, (m) => toast.success(m));
+      addToCartAsGuest(id, quantity);
       return;
     }
 
@@ -215,13 +215,6 @@ const ProductCard = ({
         handleApiError(result?.errorData, id);
       } else {
         setCookie("CartCount", result?.data?.items.length);
-        toast.success("Product Added to Cart Successfully", {
-          iconTheme: {
-            primary: "#439787",
-            secondary: "#FFFAEE",
-          },
-          duration: 3000,
-        });
         router.refresh();
       }
     } catch (error) {

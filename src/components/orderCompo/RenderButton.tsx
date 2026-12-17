@@ -239,7 +239,7 @@ const RenderButton = ({ orderId, order, justify = "center" }: any) => {
                 {/* <DialogTrigger> */}
                 <Button
                   variant="outline"
-                  className="border-secondary hover:bg-white rounded-none text-secondary hover:text-secondary"
+                  className="border-secondary bg-cream hover:bg-cream rounded-none text-secondary hover:text-secondary"
                   color="secondary"
                   onClick={(e: any) => {
                     // console.log("Cancelpayload", orderId);
@@ -256,7 +256,7 @@ const RenderButton = ({ orderId, order, justify = "center" }: any) => {
                   Cancel Order
                 </Button>
                 {/* </DialogTrigger> */}
-                <DialogContent className="sm:max-w-lg">
+                <DialogContent className="sm:max-w-lg bg-cream">
                   <DialogHeader>
                     <DialogDescription>
                       <div
@@ -311,7 +311,7 @@ const RenderButton = ({ orderId, order, justify = "center" }: any) => {
                       >
                         <Button
                           type="button"
-                          className="py-2 px-4 bg-secondaryBg text-brown rounded hover:bg-secondaryBg ml-6"
+                          className="py-2 px-4 bg-cream text-primary border border-primary rounded hover:bg-cream ml-6"
                           onClick={() => setOpenCancel(false)}
                         >
                           Cancel

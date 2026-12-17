@@ -427,7 +427,7 @@ export default function OrdersPage({ params }: any) {
                                     {renderPurchaseOrderButton(order)}
                                   </p>
                                   {/* {order?.buyerInvoiceLink && (
-                                <Button variant={'outline'} className="ml-3 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg:white hover:bg-white" ><MdOutlineFileDownload color="#9B314A" /> Download Invoice</Button>
+                                <Button variant={'outline'} className="ml-3 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg-cream hover:bg-cream" ><MdOutlineFileDownload color="#9B314A" /> Download Invoice</Button>
                               )} */}
                                 </div>
                                 <p className="text-xl text-brown font-semibold w-full">
@@ -450,7 +450,7 @@ export default function OrdersPage({ params }: any) {
                                       )
                                     }
                                     variant={"outline"}
-                                    className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg:white hover:bg-white hover:text-secondary"
+                                    className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg-cream hover:bg-cream hover:text-secondary"
                                   >
                                     <MdOutlineFileDownload color="#9B314A" />{" "}
                                     Download Invoice
@@ -492,7 +492,7 @@ export default function OrdersPage({ params }: any) {
                                       )
                                     }
                                     variant={"outline"}
-                                    className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg:white hover:bg-white hover:text-secondary "
+                                    className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg-cream hover:bg-cream hover:text-secondary "
                                   >
                                     <MdOutlineFileDownload color="#9B314A" />{" "}
                                     Download Credit Note
@@ -654,7 +654,7 @@ export default function OrdersPage({ params }: any) {
                                     )
                                   }
                                   variant={"outline"}
-                                  className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg:white hover:bg-white hover:text-secondary "
+                                  className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg-cream hover:bg-cream hover:text-secondary "
                                 >
                                   <MdOutlineFileDownload color="#9B314A" />{" "}
                                   Download Credit Note
@@ -1003,7 +1003,7 @@ export default function OrdersPage({ params }: any) {
 
               {/* Refund Intitae  Section Start */}
               {selectedOrder && selectedOrder?.refundDetails && (
-                <div className="w-full my-4 p-3 bg-[#F4F4F4] py-8 px-4 rounded ">
+                <div className="w-full my-4 p-3 bg-cream border border-gray-200 py-8 px-4 rounded ">
                   {/* request_id is the gateway's refund id (mihpayid is the payment id); txnNumber is for offline refunds */}
                   <p
                     className={`text-md font-semibold ${

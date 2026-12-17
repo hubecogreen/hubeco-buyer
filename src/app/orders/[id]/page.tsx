@@ -258,6 +258,31 @@ export default function OrdersPage({ params }: any) {
 
   if (!isClient) return <></>;
 
+  // Purchase order download for one order; shown next to that order's "View Order"
+  const renderPurchaseOrderButton = (order: any) => {
+    if (!order?.purchaseOrder) return null;
+    const isB2B = buyer?.buyerInfo?.buyerType === "B2B";
+    return (
+      <Button
+        onClick={(e) => {
+          // the row click selects the order; downloading should not
+          e.stopPropagation();
+          handleDownload(
+            `${assetURL}/${order?.purchaseOrder}`,
+            isB2B
+              ? `Purchase Order ${order?.purchaseOrderNumber}`
+              : `Order ${order?.purchaseOrderNumber}`
+          );
+        }}
+        variant={"outline"}
+        className="ml-5 !py-0 w-fit !h-[35px] !px-2 border-primary text-cream rounded-[6px] bg-primary hover:bg-primary hover:text-cream"
+      >
+        <MdOutlineFileDownload color="#FFFEF8" />
+        {buyer?.buyerInfo?.buyerType === "B2C" ? "Download Order" : "Download Purchase Order"}
+      </Button>
+    );
+  };
+
   return (
     <div className="bg-cream min-h-screen">
       <head>
@@ -399,6 +424,7 @@ export default function OrdersPage({ params }: any) {
                                         View Order
                                       </span>
                                     )}
+                                    {renderPurchaseOrderButton(order)}
                                   </p>
                                   {/* {order?.buyerInvoiceLink && (
                                 <Button variant={'outline'} className="ml-3 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg:white hover:bg-white" ><MdOutlineFileDownload color="#9B314A" /> Download Invoice</Button>
@@ -563,6 +589,7 @@ export default function OrdersPage({ params }: any) {
                                     View Order
                                   </span>
                                 )}
+                                {renderPurchaseOrderButton(order)}
                               </p>
                               <p className="text-xl text-brown font-semibold w-full flex md:justify-start justify-center items-center ">
                                 {/* {order?.order?.item?.productName} */}
@@ -721,33 +748,6 @@ export default function OrdersPage({ params }: any) {
                         {orderData?.alternateNumber}
                       </p>
                     )}
-                    <div className="w-fit flex justify-center items-center">
-                      {" "}
-                      {selectedOrder?.purchaseOrder && (
-                        <Button
-                          onClick={() =>
-                            // window.open(`${assetURL}/${order?.buyerInvoiceLink}`, "_blank")
-                            handleDownload(
-                              `${assetURL}/${selectedOrder?.purchaseOrder}`,buyer?.buyerInfo?.buyerType === 'B2B' ? `Purchase Order ${selectedOrder?.purchaseOrderNumber}` : `Order ${selectedOrder?.purchaseOrderNumber}`
-                            )
-                          }
-                          variant={"outline"}
-                          className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-primary text-cream rounded-none bg-primary hover:bg-primary hover:text-cream rounded-[6px]"
-                        >
-                          {buyer?.buyerInfo?.buyerType === "B2C" ? (
-                            <>
-                              <MdOutlineFileDownload color="#109989" />
-                              Download Order
-                            </>
-                          ) : (
-                            <>
-                              <MdOutlineFileDownload color="#FFFEF8" />
-                              Download Purchase Order
-                            </>
-                          )}
-                        </Button>
-                      )}
-                    </div>
                   </div>
                   {inChildOrder ? (
                     <>

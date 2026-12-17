@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Poppins } from "next/font/google";
+import localFont from "next/font/local";
 import { Metadata } from "next";
 import React from "react";
 import Script from "next/script";
@@ -28,6 +29,18 @@ const poppins = Poppins({
   display: "swap",
   subsets: ["latin"],
   variable: "--poppins",
+  preload: true,
+});
+
+// Inter, cut down to the ₹ glyph only (2 KB). It is first in the page font list and
+// covers only U+20B9, so every ₹ on the site renders in Inter and all other text stays Poppins.
+const rupeeFont = localFont({
+  src: "./fonts/inter-rupee.woff2",
+  weight: "400 700",
+  display: "swap",
+  declarations: [{ prop: "unicode-range", value: "U+20B9" }],
+  variable: "--rupee-font",
+  adjustFontFallback: false,
   preload: true,
 });
 
@@ -92,7 +105,7 @@ export default function RootLayout({
   const isProductionBuild = process.env.NODE_ENV === "production";
 
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={`${poppins.variable} ${rupeeFont.variable}`}>
       <head>
         {/* <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" /> */}
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -231,7 +244,10 @@ export default function RootLayout({
           </Script>
         )}
       </head>
-      <body className={poppins.className}>
+      <body
+        className={poppins.className}
+        style={{ fontFamily: `${rupeeFont.style.fontFamily}, ${poppins.style.fontFamily}` }}
+      >
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe

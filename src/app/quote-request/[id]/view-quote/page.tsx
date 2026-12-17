@@ -404,7 +404,7 @@ export default function QuoteDetailsDialog() {
                       <Text className="text-brown font-semibold">
                       <span
                       className="text-xl "
-                      style={{ fontWeight: "400", fontFamily: "monospace" }}
+                      style={{ fontWeight: "400", fontFamily: "var(--rupee-font), monospace" }}
                     >
                       {" "}
                       ₹
@@ -465,7 +465,7 @@ export default function QuoteDetailsDialog() {
                 <p className="text-browntext-sm font-medium mb-1">Shipping/Delivery Cost </p>
                 <p className="text-brown font-semibold"> <span
                       className="text-xl "
-                      style={{ fontWeight: "400", fontFamily: "monospace" }}
+                      style={{ fontWeight: "400", fontFamily: "var(--rupee-font), monospace" }}
                     >
                       {" "}
                       ₹
@@ -475,7 +475,7 @@ export default function QuoteDetailsDialog() {
                 <p className="text-browntext-sm font-medium mb-1">Other Cost</p>
                 <p className="text-brown font-semibold"> <span
                       className="text-xl "
-                      style={{ fontWeight: "400", fontFamily: "monospace" }}
+                      style={{ fontWeight: "400", fontFamily: "var(--rupee-font), monospace" }}
                     >
                       {" "}
                       ₹

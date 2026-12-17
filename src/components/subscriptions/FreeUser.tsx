@@ -449,7 +449,7 @@ export default function Page() {
                                 className="text-lg text-brown mr-1"
                                 style={{
                                   fontWeight: "400",
-                                  fontFamily: "monospace",
+                                  fontFamily: "var(--rupee-font), monospace",
                                 }}
                               >
                                 {" "}
@@ -469,7 +469,7 @@ export default function Page() {
                                   className="text-sm text-brown mr-1"
                                   style={{
                                     fontWeight: "400",
-                                    fontFamily: "monospace",
+                                    fontFamily: "var(--rupee-font), monospace",
                                   }}
                                 >
                                   {" "}
@@ -498,7 +498,7 @@ export default function Page() {
                             className="text-lg text-brown mr-1"
                             style={{
                               fontWeight: "400",
-                              fontFamily: "monospace",
+                              fontFamily: "var(--rupee-font), monospace",
                             }}
                           >
                             {" "}
@@ -518,7 +518,7 @@ export default function Page() {
                               className="text-sm text-brown mr-1"
                               style={{
                                 fontWeight: "400",
-                                fontFamily: "monospace",
+                                fontFamily: "var(--rupee-font), monospace",
                               }}
                             >
                               {" "}
@@ -757,7 +757,7 @@ export default function Page() {
                                   className="text-lg text-brown mr-1"
                                   style={{
                                     fontWeight: "400",
-                                    fontFamily: "monospace",
+                                    fontFamily: "var(--rupee-font), monospace",
                                   }}
                                 >
                                   {" "}
@@ -777,7 +777,7 @@ export default function Page() {
                                     className="text-sm text-brown mr-1"
                                     style={{
                                       fontWeight: "400",
-                                      fontFamily: "monospace",
+                                      fontFamily: "var(--rupee-font), monospace",
                                     }}
                                   >
                                     {" "}
@@ -965,7 +965,7 @@ export default function Page() {
                                     className="text-lg text-brown mr-1"
                                     style={{
                                       fontWeight: "400",
-                                      fontFamily: "monospace",
+                                      fontFamily: "var(--rupee-font), monospace",
                                     }}
                                   >
                                     {" "}
@@ -985,7 +985,7 @@ export default function Page() {
                                     className="text-sm text-brown mr-1"
                                     style={{
                                       fontWeight: "400",
-                                      fontFamily: "monospace",
+                                      fontFamily: "var(--rupee-font), monospace",
                                     }}
                                   >
                                     {" "}
@@ -998,7 +998,7 @@ export default function Page() {
                                     className="text-lg text-brown mr-1"
                                     style={{
                                       fontWeight: "400",
-                                      fontFamily: "monospace",
+                                      fontFamily: "var(--rupee-font), monospace",
                                     }}
                                   >
                                     {" "}

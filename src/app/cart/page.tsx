@@ -39,7 +39,9 @@ import { apiErrorText } from "@/lib/apiErrorText";
 import { SHIPPING_AT_DELIVERY_TEXT, isShippingAtDelivery } from "@/lib/shippingNote";
 
 const Cart = () => {
-  const [loading, setLoading] = useState<boolean>(false);
+  // true until the first cart fetch finishes, so the page shows the skeleton
+  // instead of flashing "cart is empty" while the cart is still loading
+  const [loading, setLoading] = useState<boolean>(true);
   const { callApi } = useApi();
   const { refreshTokens } = useRefreshToken();
   const [cartData, setCartData] = useState<any>([]);
@@ -48,6 +50,8 @@ const Cart = () => {
   const allShippingAtDelivery = Array.isArray(cartData) && cartData.length > 0 && shippingAtDeliveryItems.length === cartData.length;
   const someShippingAtDelivery = shippingAtDeliveryItems.length > 0 && !allShippingAtDelivery;
   const [cost, setCost] = useState<any>({});
+  // Summary shows both lines incl. GST, so Subtotal + Delivery = Total
+  const deliveryWithGst = Math.round(((Number(cost?.deliveryCharges) || 0) + (Number(cost?.shippingGst) || 0)) * 100) / 100;
   const [open, setOpen] = useState(false);
   const [clearCartLoading, setClearCartLoading] = useState(false);
   const [addresses, setAddresses] = useState<any>([]);
@@ -576,10 +580,10 @@ const Cart = () => {
                       <>
                         <div className="p-4 border-t-2">
                           <div className="text-brown flex justify-between items-center mb-4">
-                            <p>Subtotal </p>
-                            {Number(cost?.price - cost?.taxes) ? (
+                            <p>Subtotal (Incl. of taxes)</p>
+                            {Number(cost?.price) ? (
                               <p className="text-brown font-regular text-md">
-                                <span className="text-brown text-lg font-['Inter',sans-serif] mr-[5px]">
+                                <span className="text-brown text-lg mr-[5px]">
   {/* Content here */}
 
 
@@ -587,7 +591,7 @@ const Cart = () => {
                                   ₹
                                 </span>{" "}
                                 {formatCurrencyInIndianStyle(
-                                  Number(cost?.price - cost?.taxes)
+                                  Number(cost?.price)
                                 )}
                               </p>
                             ) : (
@@ -612,7 +616,7 @@ const Cart = () => {
                           )}
 
                           <div className="flex justify-between items-center mb-4">
-                            <p>Delivery Charges</p>
+                            <p>Delivery Charges (Incl. of taxes)</p>
                             <p>
                               {allShippingAtDelivery ? (
                                 <span className="text-brown">-</span>
@@ -625,7 +629,7 @@ const Cart = () => {
                                       ₹
                                     </span>
                                     {formatCurrencyInIndianStyle(
-                                      cost?.deliveryCharges
+                                      deliveryWithGst
                                     )}
                                   </span>
                                 ) : (
@@ -644,30 +648,6 @@ const Cart = () => {
                              Delivery charges will be payable by the buyer at the time of dispatch.
                             </p>
                           )}
-                          <div className="flex justify-between items-center mb-1">
-                            <p>Taxes</p>
-                            {Number(cost?.taxes) ? (
-                              <p>
-                                {cost?.taxes > 0 ? (
-                                  <span className="text-brown font-regular text-md">
-                                    <span
-                                      className="text-brown text-lg font-normal font-mono mr-[5px]"
-
-                                    >
-                                      ₹
-                                    </span>
-                                    {formatCurrencyInIndianStyle(
-                                      Number(cost?.taxes)
-                                    )}
-                                  </span>
-                                ) : (
-                                  <span className="text-[#009886]">NA</span>
-                                )}
-                              </p>
-                            ) : (
-                              "-"
-                            )}
-                          </div>
                         </div>
                         <div>
                           <div className="flex justify-between items-center font-semibold text-lg mt-0 py-3 px-4 bg-cream border border-primary">

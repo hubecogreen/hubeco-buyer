@@ -359,7 +359,7 @@ const WishListCard: React.FC<ProductCardProps> = ({
                       : "text-md  font-medium text-[#ababab] line-through ml-2"
                   }`}
                 >
-                  <span className="text-xl text-[#01B6A3] mr-1" style={{fontWeight:'400',fontFamily:'monospace'}}> ₹</span>{product?.platformPrice}
+                  <span className="text-xl text-[#01B6A3] mr-1" style={{fontWeight:'400',fontFamily: "var(--rupee-font), monospace"}}> ₹</span>{product?.platformPrice}
                 </p> */}
               </div>
             ) : (

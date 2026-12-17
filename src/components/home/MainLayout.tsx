@@ -81,7 +81,15 @@ const MainLayout = ({
       <ErrorBoundary>
         <Toaster
           position={"top-right"}
-          toastOptions={{ className: "react-hot-toast abosolute mt-16 " }}
+          // Start toasts just below the fixed header (+ app banner when shown) so they
+          // never cover the header buttons; heights match the page offset below
+          containerClassName={
+            showAppBanner
+              ? "[--toast-top:131px] max-[639px]:[--toast-top:174px]"
+              : "[--toast-top:91px] max-[639px]:[--toast-top:134px]"
+          }
+          containerStyle={{ top: "var(--toast-top)" }}
+          toastOptions={{ className: "react-hot-toast" }}
         />
         <RootProvider renderBeforeRehydrate={isHome}>
           <MeDetails>

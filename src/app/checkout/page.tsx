@@ -857,7 +857,7 @@ const Checkout = () => {
                 <Button
                   onClick={changeDialog}
                   variant={"outline"}
-                  className="bg-transparent hover:bg-secondary hover:text-white text-secondary text-[14px] border border-secondary w-fit mt-4 "
+                  className="bg-transparent hover:bg-secondary hover:text-white text-secondary text-[14px] border border-secondary w-fit "
                 >
                   Change
                 </Button>
@@ -1379,7 +1379,7 @@ const Checkout = () => {
           )}
 
           {/* Billing Address */}
-          <div className="mb-8 mt-8">
+          <div className="mb-4 mt-4">
             <h2 className="text-lg font-semibold mb-4">Billing Address</h2>
             {/* <div className="border p-4 flex items-center justify-start">
               <Checkbox
@@ -1459,10 +1459,10 @@ const Checkout = () => {
             )}
           </div>
           {/* Payment Section */}
-          <div className="my-8">
+          <div className="my-4">
             <h2 className="text-lg font-semibold mb-4">Payment</h2>
-            <div className="border border-gray-300 rounded-md bg-[#F4F4F4]">
-              <div className="flex items-center mb-4 border-b pb-5 bg-white p-5">
+            <div className="border border-gray-300 rounded-md bg-cream">
+              <div className="flex items-center mb-4 border-b pb-5 bg-cream p-5">
                 <input
                   type="checkbox"
                   className="mr-2 z-10 accent-[#B90647]"
@@ -1486,7 +1486,7 @@ const Checkout = () => {
                   loading="lazy"
                 />
               </div>
-              <p className="text-sm text-brown mt-2 text-center pb-10 px-10">
+              <p className="text-sm text-brown mt-2 text-center pb-2 px-10">
                 After clicking "Pay now", you will be redirected to Cashfree to
                 complete your purchase securely.
               </p>
@@ -1632,11 +1632,11 @@ const Checkout = () => {
             />
           </div> */}
 
-              <div className="py-7">
+              <div className="py-7 mt-4 border-t border-gray-200">
                 {cost?.price && (
                   <div className="flex justify-between mb-2">
                     <p className="text-md text-brown font-regular">
-                      Subtotal
+                      Subtotal (Incl. of taxes)
                     </p>
                     <p className="text-brown font-semibold text-md flex item-center justify-start">
                     <span className="text-brown text-lg font-normal font-mono mr-1.5">
@@ -1645,14 +1645,14 @@ const Checkout = () => {
                         ₹
                       </span>{" "}
                       {formatCurrencyInIndianStyle(
-                        Number(cost?.price) - Number(cost?.taxes)
+                        Number(cost?.price)
                       )}
                     </p>
                   </div>
                 )}
                 {/* {cost?.deliveryCharges && ( */}
                 <div className="flex justify-between mb-2">
-                  <p>Delivery Charges</p>
+                  <p>Delivery Charges (Incl. of taxes)</p>
                   {allShippingAtDelivery ? (
                     <p className="text-brown font-semibold text-md">-</p>
                   ) : cost?.deliveryCharges === 0 ? (
@@ -1664,7 +1664,9 @@ const Checkout = () => {
                       {" "}
                       ₹
                     </span>{" "}
-                    {formatCurrencyInIndianStyle(cost?.deliveryCharges)}
+                    {formatCurrencyInIndianStyle(
+                      Math.round(((Number(cost?.deliveryCharges) || 0) + (Number(cost?.shippingGst) || 0)) * 100) / 100
+                    )}
                   </p>
                   )}
                 </div>
@@ -1675,18 +1677,6 @@ const Checkout = () => {
                   <p className="text-xs text-brown -mt-1 mb-2">Shipping for some items is payable by buyer during dispatch</p>
                 )}
                 {/* )} */}
-                {cost?.taxes && (
-                  <div className="flex justify-between mb-2">
-                    <p>Taxes</p>
-                    <p className="text-brown font-semibold text-md flex item-center justify-start">
-                    <span className="text-brown text-lg font-normal font-mono mr-[5px]">
-                        {" "}
-                        ₹
-                      </span>{" "}
-                      {formatCurrencyInIndianStyle(cost?.taxes)}
-                    </p>
-                  </div>
-                )}
                 {cost?.totalCost && (
                   <div className="flex justify-between font-semibold text-lg mt-4">
                     <p>Total</p>

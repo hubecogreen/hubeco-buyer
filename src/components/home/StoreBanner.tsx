@@ -326,7 +326,8 @@ export default function StoreBanner() {
     const minQuantity = Math.max(1, Number(product.minBuyQty) || 1);
     const maxQuantity = Math.max(minQuantity, Number(product.maxBuyQty) || 99);
     const quantity = quantities[productKey] ?? minQuantity;
-    const price = product.discountedPrice ?? product.platformPrice ?? product.mrp;
+    // platformPrice is what the buyer pays; discountedPrice is the vendor's own price
+    const price = product.platformPrice ?? product.discountedPrice ?? product.mrp;
     const unit = product.unitName || product.unit || product.measurementUnit;
     const description = product.description
       ?.replace(/<[^>]*>/g, " ")
@@ -375,7 +376,7 @@ export default function StoreBanner() {
           {(product.packSize || product.size) && <p className="mt-0.5 text-[9px] text-[#5d7378] min-[721px]:text-[11px]">{product.packSize || product.size}</p>}
           <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-1.5 min-[721px]:gap-2 min-[721px]:pt-2.5">
             <p className="text-sm font-bold text-[#109989] min-[721px]:text-lg">
-             <span className = "font-['Inter',sans-serif]"> ₹ </span> {price != null ? Number(price).toLocaleString("en-IN") : "—"} 
+             <span> ₹ </span> {price != null ? Number(price).toLocaleString("en-IN") : "—"} 
               {unit && <small className="ml-1 text-[10px] font-normal text-[#5d7378]">/ {unit}</small>}
             </p>
             <div data-no-nav className="flex h-[22px] items-center overflow-hidden rounded-full border border-[#0c2a301f] text-[11px] font-semibold min-[721px]:h-[26px] min-[721px]:text-sm" aria-label={`Quantity for ${name}`}>
@@ -425,8 +426,8 @@ export default function StoreBanner() {
             <h1 className="order-2 max-w-[640px] text-balance text-[clamp(30px,8.8vw,46px)] font-semibold leading-[1.08] tracking-[-0.035em] min-[721px]:max-[1100px]:max-w-none min-[721px]:max-[1100px]:whitespace-nowrap min-[721px]:max-[1100px]:text-[clamp(28px,4vw,44px)] min-[1101px]:mt-5 min-[1101px]:mb-[14px] min-[1101px]:leading-[1.05] min-[1101px]:text-[clamp(34px,3.4vw,52px)]">
               Sustainable <br className="min-[721px]:max-[1100px]:hidden" /><span className="min-[1101px]:whitespace-nowrap">Building Materials.</span> <br className="min-[721px]:max-[1100px]:hidden" /><span className="min-[1101px]:whitespace-nowrap text-[#8fe3d6]">Delivered Today.</span>
             </h1>
-            <p className="order-3 max-w-[31em] max-[720px]:max-w-none max-[720px]:text-center max-[720px]:text-[clamp(14px,3.85vw,17px)] max-[720px]:leading-[1.45] text-white/[0.88] min-[721px]:max-[1100px]:max-w-none min-[721px]:text-base min-[721px]:leading-[1.55] min-[1101px]:text-[clamp(15px,1.1vw,17px)]">
-              Source certified building materials from <br className="hidden max-[720px]:block" />verified vendors in your city. Shop <br className="hidden max-[720px]:block" />sustainable products online with same day <br className="hidden max-[720px]:block" />delivery on selected products.
+            <p className="order-3 max-w-[31em] max-[720px]:max-w-none max-[720px]:text-left max-[720px]:text-[clamp(14px,3.85vw,17px)] max-[720px]:leading-[1.45] text-white/[0.88] min-[721px]:max-[1100px]:max-w-none min-[721px]:text-base min-[721px]:leading-[1.55] min-[1101px]:text-[clamp(15px,1.1vw,17px)]">
+              Source certified building materials <br className="hidden max-[720px]:block" />from verified vendors in your city. Shop <br className="hidden max-[720px]:block" />sustainable products online with same <br className="hidden max-[720px]:block" />day delivery on selected products.
             </p>
             <div className="order-6 grid grid-cols-2 gap-2 min-[721px]:flex min-[721px]:flex-wrap min-[721px]:gap-3 min-[1101px]:mt-[26px] min-[1101px]:flex-nowrap">
               <Link href="/products?sameDayDelivery=true" className="group inline-flex h-[38px] items-center justify-center gap-[10px] whitespace-nowrap rounded-full bg-[#109989] px-2 text-[clamp(10.5px,2.9vw,12px)] font-semibold text-white transition hover:bg-[#0b7a6d] hover:-translate-y-px active:scale-[0.98] min-[721px]:h-[52px] min-[721px]:px-[26px] min-[721px]:text-base min-[1101px]:h-[46px] min-[1101px]:gap-2 min-[1101px]:px-[18px] min-[1101px]:text-[14px]">

@@ -456,7 +456,10 @@ export default function CartRow({
           </div>
         </td>
         {/* <td className="py-4 px-4 w-[15%]">{formatCurrencyInIndianStyle(product?.product?.platformPrice - Number( product?.tax / quantity))}</td> */}
-        <td className="py-4 px-4 w-[15%]">{checkAndParse(product?.productInfo?.unitPrice)}</td>
+        <td className="py-4 px-4 w-[15%]">
+          <span className="text-brown font-normal font-mono mr-1">₹</span>
+          {checkAndParse(product?.productInfo?.platformPrice)}
+        </td>
         {/* Quantity Section Start */}
         <td className="py-4 px-4 w-[20%] ">
           <div className="flex items-center  border border-borderGray w-fit">
@@ -569,7 +572,7 @@ export default function CartRow({
               </span>{" "}
               <span className="md:text-xl text-md text-brown font-semibold text-normal ">
                 {formatCurrencyInIndianStyle(
-                  product?.costBeforeGST
+                  (product?.productInfo?.platformPrice || 0) * (product?.quantity || 0)
                 )}
               </span>
             </p>

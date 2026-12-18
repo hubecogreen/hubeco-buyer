@@ -51,6 +51,9 @@ import { CircularProgress } from "@chakra-ui/react";
 import useClient from "@/components/hooks/useClient";
 import { normalizePath } from "@/lib/utils";
 import { SHIPPING_AT_DELIVERY_TEXT, isShippingAtDelivery } from "@/lib/shippingNote";
+import { buyerUnavailableText } from "@/app/cart/components/CartRow";
+import { apiErrorText } from "@/lib/apiErrorText";
+import Link from "next/link";
 
 const validationSchema = yup.object().shape({
   firstName: yup
@@ -220,6 +223,8 @@ const Checkout = () => {
   const [clearCartLoading, setClearCartLoading] = useState(false);
   const [totalCart, setTotalCart] = useState<any>([]);
   const [enablePayNow, setEnablePayNow] = useState<boolean>(false);
+  // Why the order can't be placed for the selected address ("" = it can). Blocks Pay Now.
+  const [orderBlockedMsg, setOrderBlockedMsg] = useState<string>("");
   const [checkedP, setCheckedP] = useState<boolean>(false);
   const [deliveryCharges, setDeliveryCharges] = useState<string>("");
   const [sameAsShipping, setSameAsShipping] = useState<boolean>(true);
@@ -331,13 +336,20 @@ const Checkout = () => {
   const handleBuyApiError = async (err: any) => {
     const result = err && err.response;
     // console.log("errresult", err);
-    if (result.status === 401) {
+    if (result?.status === 401) {
       await refreshTokens();
       buySubscription();
       // toast.error('Unauthorized Request')
-    } else if (result.status === 404) {
+    } else if (result?.status === 404) {
       toast.error("Invalid Request.");
     } else {
+      // e.g. stock sold out or delivery no longer possible since the cart was checked
+      const msg = apiErrorText(
+        result?.data?.message,
+        "We couldn't place your order. Please try again."
+      );
+      setOrderBlockedMsg(msg);
+      toast.error(msg);
       // toast.error(
       //   err && err.response && err.response.data && err.response.data.message
       //     ? err.response.data.message
@@ -649,6 +661,10 @@ const Checkout = () => {
 
   const handleShippingApiError = async (err: any) => {
     const result = err?.response;
+    if (result?.status !== 401)
+      setOrderBlockedMsg(
+        "We couldn't calculate delivery for this address. Please try another address or go back to your cart."
+      );
     if (result?.status === 400) {
       if (
         result?.data?.intent == " CART_NOT_FOUND" &&
@@ -690,6 +706,12 @@ const Checkout = () => {
       } else {
         // setOpen(false);
         // refreshCart();
+
+        // Same rule as the cart page: any item that can't be delivered / is out of stock blocks payment
+        const errors = result?.data?.errors || [];
+        const blocked = errors.length ? buyerUnavailableText(errors[0]?.message) : "";
+        setOrderBlockedMsg(blocked);
+        if (blocked) toast.error(blocked);
 
         setDeliveryCharges(result?.data?.cart?.cost);
         setCost(result?.data?.cart?.cost);
@@ -1495,11 +1517,19 @@ const Checkout = () => {
 
           {/* Pay Now Button */}
           <div>
+            {orderBlockedMsg && (
+              <p className="text-secondary text-sm border border-secondary bg-cream rounded p-2 mb-3">
+                {orderBlockedMsg}{" "}
+                <Link href="/cart" className="text-primary underline">
+                  Go to cart
+                </Link>
+              </p>
+            )}
             <Button
               title={"Pay Now"}
               onClick={buySubscription}
               disabled={
-                enablePayNow
+                enablePayNow || !!orderBlockedMsg
                 //  == true &&
                 // (sameAsShipping == true || differentBilling)
                 //   ? false

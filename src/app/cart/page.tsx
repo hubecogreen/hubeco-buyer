@@ -125,12 +125,28 @@ const Cart = () => {
         setCookie("CartCount", result?.data?.items?.length);
         setCost(result?.data?.cost);
         setTotalCart(result?.data);
-        result?.data?.items?.map((item: any) => {
-          if (item?.status != "available") {
-            toast.error("Please remove Out of Stock Products from Cart");
-            setShowStockMssg(true);
-          }
+        const hasUnavailableItem = result?.data?.items?.some((item: any) => {
+          const variant = item?.product;
+          const parent = variant?.productId;
+          const isVariantInactive =
+            variant &&
+            (variant.isActive === false ||
+              (variant.status && variant.status !== "PUBLISHED") ||
+              Boolean(variant.deletedAt));
+          const isParentInactive =
+            parent &&
+            typeof parent === "object" &&
+            (parent.isActive === false ||
+              (parent.currentStatus && parent.currentStatus !== "PUBLISHED"));
+          return item?.status != "available" || isVariantInactive || isParentInactive;
         });
+        if (hasUnavailableItem) {
+          toast.error("Please remove unavailable or Out of Stock Products from Cart");
+          setShowStockMssg(true);
+          setEnableCheckout(false);
+        } else {
+          setShowStockMssg(false);
+        }
       }
     } catch (e) {
       handleCartApiError(e);
@@ -171,6 +187,9 @@ const Cart = () => {
 
   const handleShippingApiError = async (err: any, address?: any) => {
     const result = err?.response;
+    if (result?.status !== 401) {
+      setEnableCheckout(false);
+    }
     if (result?.status === 400) {
       if (
         result?.data?.intent == " CART_NOT_FOUND" &&

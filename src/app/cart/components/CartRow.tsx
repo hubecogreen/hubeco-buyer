@@ -41,9 +41,19 @@ export function buyerUnavailableText(apiMessage?: string) {
   const msg = (apiMessage || "").toLowerCase();
   const place = apiMessage?.match(/(?:city|state): (.+?)\.?$/i)?.[1];
   if (place) return `This product can't be delivered to ${place}. Please try another address.`;
-  if (msg.includes("shipping") || msg.includes("all india"))
+  if (
+    msg.includes("google") ||
+    msg.includes("map") ||
+    msg.includes("distance") ||
+    msg.includes("geocode") ||
+    msg.includes("coordinates") ||
+    msg.includes("invalid address") ||
+    msg.includes("unable to calculate distance")
+  )
+    return "We couldn't verify delivery for this address. Please check the address and try again.";
+  if (msg.includes("shipping") || msg.includes("all india") || msg.includes("warehouse"))
     return "This product can't be delivered to this address. Please remove it or try another address.";
-  if (msg.includes("stock") || msg.includes("warehouse"))
+  if (msg.includes("stock"))
     return "This product is out of stock for the selected quantity. Please reduce the quantity or remove it.";
   return "This product is not available. Please remove it to continue.";
 }

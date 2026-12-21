@@ -76,6 +76,7 @@ const useGetBuyer = () => {
           // dispatch(saveRefreshToken(''));
           // dispatch(setUser(''));
           deleteCookie('token');
+          deleteCookie('CartCount');
           deleteCookie('refreshToken');
           deleteCookie('otpToken');
           deleteCookie('userRegistered');

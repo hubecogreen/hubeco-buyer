@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { deleteCookie } from 'cookies-next';
 import { toast } from 'react-hot-toast';
 import useApi from '../Fetcher/useAPI';
-import { saveRefreshToken, saveToken, setUser } from '@/reduxStore/slices/userSlice';
+import { saveRefreshToken, saveToken, setUser, saveCartCount } from '@/reduxStore/slices/userSlice';
 
 export const useLogout = () => {
   const dispatch = useDispatch();
@@ -21,6 +21,8 @@ export const useLogout = () => {
       dispatch(saveRefreshToken(''));
       dispatch(setUser(''));
       deleteCookie('token');
+      deleteCookie('CartCount');
+      dispatch(saveCartCount([]));
 
       if (from === 'register') {
        // // console.log('Returning early due to "register" flow'); // Debugging log

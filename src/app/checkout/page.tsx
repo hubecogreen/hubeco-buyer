@@ -1465,7 +1465,7 @@ const Checkout = () => {
                 <div className="w-full flex justify-end items-center">
                   <Button
                     variant={"outline"}
-                    className="border-secondary border text-secondary "
+                    className="border-secondary border text-secondary bg-cream hover:bg-cream"
                     onClick={() => {
                       // console.log("Diff1");
                       setDifferentBilling(true);

@@ -24,6 +24,7 @@ import { normalizePath } from "@/lib/utils";
 
 import SubmitEnquiryModal from "@/components/modals/SubmitEnquiryModal";
 import { addToCartAsGuest } from "@/lib/pendingCart";
+import { apiErrorText } from "@/lib/apiErrorText";
 
 
 const ProductCard = ({
@@ -125,6 +126,9 @@ const ProductCard = ({
     if (result?.status === 400) {
       if (result?.data?.message == "Item out of stock") {
         toast.error("Out of Stock");
+      } else {
+        // e.g. minimum / maximum order quantity
+        toast.error(apiErrorText(result?.data?.message, "Could not add this product to your cart."));
       }
     } else if (result?.status === 404) {
       toast.error("Invalid Request");

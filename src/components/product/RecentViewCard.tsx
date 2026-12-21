@@ -16,6 +16,7 @@ import { saveWishlist } from "@/reduxStore/slices/userSlice";
 import { getCookie, setCookie } from "cookies-next";
 import { normalizePath } from "@/lib/utils";
 import { addToCartAsGuest } from "@/lib/pendingCart";
+import { apiErrorText } from "@/lib/apiErrorText";
 
 const RecentViewCard = ({
   product,
@@ -107,6 +108,9 @@ const RecentViewCard = ({
         result?.data?.message == "Item out of stock"
       ) {
         toast.error("Out of Stock");
+      } else {
+        // e.g. minimum / maximum order quantity
+        toast.error(apiErrorText(result?.data?.message, "Could not add this product to your cart."));
       }
     } else if (result?.status === 404) {
       toast.error("Invalid Request");

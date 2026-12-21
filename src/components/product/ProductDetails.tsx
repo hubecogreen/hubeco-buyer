@@ -61,6 +61,7 @@ import { normalizePath } from "@/lib/utils";
 import SubmitEnquiryModal from "../modals/SubmitEnquiryModal";
 import { categoryPath } from "@/lib/categoryUrls";
 import { addToCartAsGuest } from "@/lib/pendingCart";
+import { apiErrorText } from "@/lib/apiErrorText";
 
 interface ProductProps {
   slug: string;
@@ -601,6 +602,9 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
     if (result?.status === 400) {
       if (result?.data?.message == "Item out of stock") {
         toast.error("Out of Stock");
+      } else {
+        // e.g. minimum / maximum order quantity
+        toast.error(apiErrorText(result?.data?.message, "Could not add this product to your cart."));
       }
     } else if (result?.status === 404) {
       toast.error("Invalid Request");
@@ -1205,14 +1209,14 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                     productData?.deletedAt == null &&
                     productData?.isActive ? (
                     <p
-                      className={`${availableStockVal > minQty ? "text-primary" : "text-secondary"
+                      className={`${availableStockVal >= minQty ? "text-primary" : "text-secondary"
                         } text-[12px] sm:text-[14px] whitespace-nowrap rounded-full px-2 sm:px-3 py-1.5 sm:py-2 w-fit`}
                       style={{
-                        backgroundColor: availableStockVal > minQty ? "#DCFCE7" : "#FEE2E2",
+                        backgroundColor: availableStockVal >= minQty ? "#DCFCE7" : "#FEE2E2",
 
                       }}
                     >
-                      {availableStockVal > minQty ? "In Stock" : "Out of Stock"}
+                      {availableStockVal >= minQty ? "In Stock" : "Out of Stock"}
                     </p>
 
                   ) : (
@@ -1429,7 +1433,7 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                       productData?.deletedAt == null &&
                       productData?.isActive && (
                         <Button
-                          disabled={loadingCartButton}
+                          disabled={loadingCartButton || !(availableStockVal >= minQty)}
                           onClick={() => addToCart(productData?._id)}
                           className={`bg-secondary rounded shadow-xs group py-[15px] hover:bg-secondary bg-opacity-100 hover:bg-opacity-85 transition ${totalProduct?.purchaseType === "ONLINE"
                             ? "md:w-[210px] w-full"

@@ -148,41 +148,21 @@ const RenderButton = ({ orderId, order, justify = "center" }: any) => {
   };
 
   // Check if cancellation is allowed within the cancellation period
+  // Same rule as the server (orders.service cancel request): current status not yet
+  // shipped + within the window. Uses the current status, not the last history entry, so
+  // a buyer whose request the vendor rejected can ask again while the window is open.
   if (
-    history &&
     order?.createdAt &&
     order?.cancellationDuration &&
-    order?.isCancellationAllowed
+    order?.isCancellationAllowed &&
+    ["payment_success", "confirmed"].includes(status)
   ) {
     const createdAt = new Date(order?.createdAt);
     const cancellationDeadline = new Date(createdAt);
     cancellationDeadline.setDate(
       createdAt.getDate() + order?.cancellationDuration
     );
-    const currentDate = new Date();
-
-    // Get the last history object
-    const lastStatus = history[history.length - 1];
-
-    // console.log(
-    //   "Cancelpayload",
-    //   lastStatus.previousStatus,
-    //   lastStatus.currentStatus,
-    //   currentDate < cancellationDeadline
-    // );
-
-    // Check if within cancellation deadline and if last status matches criteria
-    if (
-      currentDate <= cancellationDeadline &&
-      ((lastStatus.previousStatus === "pending" &&
-        lastStatus.currentStatus === "payment_success") ||
-        (lastStatus.previousStatus === "order_created" &&
-          lastStatus.currentStatus === "payment_success") ||
-        (lastStatus.previousStatus === "payment_success" &&
-          lastStatus.currentStatus === "confirmed"))
-    ) {
-      showCancelButton = true;
-    }
+    showCancelButton = new Date() <= cancellationDeadline;
   }
 
   // Check if return is allowed within the return period
@@ -201,11 +181,12 @@ const RenderButton = ({ orderId, order, justify = "center" }: any) => {
     // // console.log("vwebrtny current date", currentDate);
     // // console.log("vwebrtny last statsu", lastStatus1.previousStatus);
     // // console.log("vwebrtny current statsu", lastStatus1.currentStatus);
+    // Window applies to both ways an order reaches delivered (normal and after a delay)
     if (
-      (currentDate <= returnDeadline &&
-        lastStatus1.previousStatus === "shipped") ||
-      (lastStatus1.previousStatus === "ORDER_DELAYED" &&
-        lastStatus1.currentStatus === "delivered")
+      currentDate <= returnDeadline &&
+      (lastStatus1.previousStatus === "shipped" ||
+        (lastStatus1.previousStatus === "ORDER_DELAYED" &&
+          lastStatus1.currentStatus === "delivered"))
     ) {
       // console.log("vwebrtny return dead lin", returnDeadline);
       // console.log("vwebrtny current date", currentDate);

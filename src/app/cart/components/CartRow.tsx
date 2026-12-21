@@ -41,6 +41,9 @@ export function buyerUnavailableText(apiMessage?: string) {
   const msg = (apiMessage || "").toLowerCase();
   const place = apiMessage?.match(/(?:city|state): (.+?)\.?$/i)?.[1];
   if (place) return `This product can't be delivered to ${place}. Please try another address.`;
+  // min/max buy quantity (only for carts saved before the limit was checked, or limits changed since)
+  if (msg.includes("order quantity"))
+    return `${apiMessage?.split(". Your cart")[0].replace(/\.$/, "")}. Please remove it and add it again with a valid quantity.`;
   if (
     msg.includes("google") ||
     msg.includes("map") ||

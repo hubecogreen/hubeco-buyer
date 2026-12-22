@@ -125,7 +125,7 @@ export default function StoreBanner() {
   const [hasCheckedPin, setHasCheckedPin] = useState(false);
   const [deliveryAvailable, setDeliveryAvailable] = useState(false);
   const [checkingPin, setCheckingPin] = useState(false);
-  const assetURL = process.env.NEXT_PUBLIC_ASSET_URL || "https://assets-uat.hubeco.market";
+  const assetURL = process.env.NEXT_PUBLIC_ASSET_URL;
 
   useEffect(() => {
     let isMounted = true;

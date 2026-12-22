@@ -749,9 +749,33 @@ export default function OrdersPage({ params }: any) {
                       </p>
                     )}
                   </div>
-                  {inChildOrder ? (
-                    <>
-                      {" "}
+                  {(() => {
+                    // Read from the saved order items, never the cart: the cart is reused for later orders.
+                    const items = (inChildOrder ? [selectedOrder] : orderData?.orders || [])
+                      .map((o: any) => o?.item)
+                      .filter(Boolean);
+                    const sum = (f: (i: any) => number) =>
+                      items.reduce((t: number, i: any) => t + (Number(f(i)) || 0), 0);
+                    const delivery = sum((i) => Number(i.deliveryCharges || 0) + Number(i.shippingGst || 0));
+                    const subtotal = sum(
+                      (i) =>
+                        Number(i.buyerTaxes?.applicableUnitPrice || 0) * Number(i.quantity || 0) +
+                        Number(i.tax || 0) -
+                        Number(i.shippingGst || 0)
+                    );
+                    const total = sum((i) => i.totalPrice);
+                    const shippingAtDelivery =
+                      items.length > 0 && items.every((i: any) => isShippingAtDelivery(i?.shippingIncluded));
+                    const row = (label: string, value: number, bold = false) => (
+                      <div className="flex justify-between items-center mt-2">
+                        <p className="text-md text-brown font-regular">{label}</p>
+                        <p className={`text-md ${bold ? "text-secondary font-semibold" : "text-brown font-normal"}`}>
+                          <span className="text-lg font-mono font-normal"> ₹</span>{" "}
+                          {formatCurrencyInIndianStyle(value)}
+                        </p>
+                      </div>
+                    );
+                    return (
                       <div
                         className={`${
                           selectedOrder?.isRFQOrder === true
@@ -762,167 +786,22 @@ export default function OrdersPage({ params }: any) {
                         <p className="text-md text-brown font-semibold  mb-2">
                           Total Order Summary
                         </p>
-                        <div className="flex justify-between items-center">
-                          <p className="text-md text-brown font-regular">
-                            SubTotal
-                          </p>
-                          <p className="text-md text-brown font-regular">
-                            <span className="text-brown text-lg font-mono font-normal">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              Number(
-                                selectedOrder?.item?.buyerTaxes
-                                  ?.applicableUnitPrice
-                              ) * Number(selectedOrder?.item?.quantity)
-                            )}
-                          </p>
-                        </div>
-                        <div className="flex justify-between items-center mt-2">
-                          <p className="text-md text-brown font-regular">
-                            Tax Amount
-                          </p>
-                          <p className="text-md text-brown font-normal ruby">
-                            <span className="text-brown text-lg font-mono font-normal">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              selectedOrder?.item?.tax
-                            )}
-                          </p>
-                        </div>
-                        <div className="flex justify-between items-center mt-2">
-                          <p className="text-md text-brown font-regular">
-                            Delivery Charges
-                          </p>
-                          {isShippingAtDelivery(selectedOrder?.item?.shippingIncluded) ? (
-<p className="text-md text-brown font-normal">-</p>
-) : (
-<p className="text-md text-brown font-normal ruby">
-                            <span className="text-brown text-lg font-normal font-mono">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              selectedOrder?.item?.deliveryCharges
-                            )}
-                          </p>
-)}
-                        </div>
-                        {isShippingAtDelivery(selectedOrder?.item?.shippingIncluded) && (
-                          <p className="text-xs text-brown">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                        {row("Subtotal (Incl. of taxes)", subtotal)}
+                        {shippingAtDelivery ? (
+                          <>
+                            <div className="flex justify-between items-center mt-2">
+                              <p className="text-md text-brown font-regular">Delivery Charges (Incl. of taxes)</p>
+                              <p className="text-md text-brown font-normal">-</p>
+                            </div>
+                            <p className="text-xs text-brown">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                          </>
+                        ) : (
+                          row("Delivery Charges (Incl. of taxes)", delivery)
                         )}
-                        <div className="flex justify-between items-center mt-2">
-                          <p className="text-md text-brown font-regular">
-                            Total
-                          </p>
-                          <p className="text-md text-secondary font-semibold ">
-                            <span className="text-secondary text-lg font-normal font-mono">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              selectedOrder?.item?.totalPrice
-                            )}
-                          </p>
-                        </div>
+                        {row("Total Amount", total, true)}
                       </div>
-                    </>
-                  ) : (
-                    <>
-                      <div
-                        className={`${
-                          selectedOrder?.isRFQOrder === true
-                            ? "hidden"
-                            : "md:w-[40%] w-full"
-                        }`}
-                      >
-                        <p className="text-md text-brown font-semibold  mb-2">
-                          Total Order Summary
-                        </p>
-                        <div className="flex justify-between items-center">
-                          <p className="text-md text-brown font-regular">
-                            SubTotal
-                          </p>
-                          <p className="text-md text-brown font-regular">
-                            <span className="text-brown text-lg font-normal font-mono">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              orderData?.cartId?.cost?.price -
-                                orderData?.cartId?.cost?.taxes
-                            )}
-                          </p>
-                        </div>
-                        <div className="flex justify-between items-center mt-2">
-                          <p className="text-md text-brown font-regular">
-                            Tax Amount
-                          </p>
-                          <p className="text-md text-brown font-normal ruby">
-                            <span className="text-brown text-lg font-normal font-monospace">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              orderData?.cartId?.cost?.taxes
-                            )}
-                          </p>
-                        </div>
-                        <div className="flex justify-between items-center mt-2">
-                          <p className="text-md text-brown font-regular">
-                            Delivery Charges
-                          </p>
-                          {(orderData?.cartId?.items || []).length > 0 && (orderData?.cartId?.items || []).every((i: any) => isShippingAtDelivery(i?.shippingIncluded)) ? (
-<p className="text-md text-brown font-normal">-</p>
-) : (
-<p className="text-md text-brown font-normal ruby">
-                            <span className="text-brown text-lg font-mono font-normal">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              orderData?.cartId?.cost?.deliveryCharges
-                            )}
-                          </p>
-)}
-                        </div>
-                        {(orderData?.cartId?.items || []).length > 0 && (orderData?.cartId?.items || []).every((i: any) => isShippingAtDelivery(i?.shippingIncluded)) && (
-                          <p className="text-xs text-brown">{SHIPPING_AT_DELIVERY_TEXT}</p>
-                        )}
-                        <div>
-                          <div className="flex justify-between items-center mt-2">
-                            <p className="text-md text-brown font-regular">
-                              Total
-                            </p>
-                            <p className="text-md text-secondary font-semibold ">
-                              <span className="text-secondary text-lg font-mono font-normal">
-                                {" "}
-                                ₹
-                              </span>{" "}
-                              {formatCurrencyInIndianStyle(
-                                orderData?.cartId?.cost?.totalCost
-                              )}
-                            </p>
-                          </div>
-                          {orderData?.cartId?.cost?.roundedValue !== 0 && (
-                            <p className="text-brown w-full text-start text-xs font-regular">
-                              {" "}
-                              Amount rounded off to{" "}
-                              <span className="text-brown text-xs font-mono font-normal mr-0">
-                                ₹
-                              </span>
-                              <span>
-                                {orderData?.cartId?.cost?.roundedValue}*
-                              </span>
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </>
-                  )}
+                    );
+                  })()}
                   {/* <div className={`${selectedOrder?.isRFQOrder===true ?'hidden': 'w-[40%]'}`}>
                   <p className="text-md text-brown font-semibold  mb-2">
                     Total Order Summary

@@ -24,8 +24,10 @@ import CustomButton from "../customButton/CustomButton";
 interface BillingProps {
   billingId?: string;
   amount?: number;
-  onConfirm?: (data: any) => void;
+  onConfirm?: (data: any, gstin?: string) => void;
   onClose?: () => void;
+  // B2B buyers can give the GSTIN registered for this billing address
+  showGstin?: boolean;
 }
 
 const validationSchema = yup.object().shape({
@@ -87,6 +89,13 @@ const validationSchema = yup.object().shape({
     .matches(/^[0-9]{6}$/, "Pin code must be a valid 6-digit number")
     .required("Pin code is required"),
   country: yup.string().required("Country is required"),
+  gstin: yup
+    .string()
+    .transform((v) => (v || "").trim().toUpperCase())
+    .matches(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, {
+      message: "Please enter a valid 15-character GSTIN",
+      excludeEmptyString: true,
+    }),
   // phoneNumber: yup
   //   .string()
   //   .required("Mobile Number is required")
@@ -111,6 +120,7 @@ export default function BillingAdd({
   amount,
   onConfirm = () => undefined,
   onClose = () => undefined,
+  showGstin = false,
 }: BillingProps) {
   const [lat, setLat] = useState(0);
   const [long, setLong] = useState(0);
@@ -149,6 +159,7 @@ export default function BillingAdd({
       state: "",
       country: "",
       pinCode: "",
+      gstin: "",
       // phoneNumber: "",
       // email: "",
     },
@@ -307,7 +318,7 @@ export default function BillingAdd({
       .filter(Boolean) // Filters out any falsy values (undefined, null, empty string)
       .join("|");
 
-    onConfirm(billingAddress);
+    onConfirm(billingAddress, showGstin ? data?.gstin || "" : "");
     // onClose();
 
     // const payload = {
@@ -656,6 +667,37 @@ export default function BillingAdd({
                 </div>
               </div>
             </div>
+            {showGstin && (
+              <div className="flex flex-col sm:flex-row gap-3 my-5">
+                <div className="w-full sm:w-1/2">
+                  <label className="block text-brown mb-2 text-brown text-base font-medium text-left">
+                    GSTIN for this address (optional)
+                  </label>
+                  <Controller
+                    control={control}
+                    render={({ field: { onChange, value } }) => (
+                      <CustomInput
+                        placeholder="e.g. 27ABCDE1234F1Z5"
+                        isTextArea={false}
+                        onChange={(v: any) => onChange(String(v ?? "").toUpperCase())}
+                        value={value}
+                        customStyles={{
+                          borderRadius: "5px",
+                          border: "1px solid #ccc",
+                          color: "black",
+                        }}
+                        extraClassnames="custom-input"
+                        errorMessage={errors.gstin?.message}
+                      />
+                    )}
+                    name="gstin"
+                  />
+                  <p className="text-xs text-brown mt-1 text-left">
+                    Leave empty to use your registered GSTIN.
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* <div className="flex flex-col sm:flex-row gap-3 my-5">
                       <div className="w-full sm:w-1/2">

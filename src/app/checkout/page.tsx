@@ -230,6 +230,7 @@ const Checkout = () => {
   const [sameAsShipping, setSameAsShipping] = useState<boolean>(true);
   const [differentBilling, setDifferentBilling] = useState<boolean>(false);
   const [billinAddress, setBillingAddress] = useState<any>([]);
+  const [billingGstin, setBillingGstin] = useState<string>("");
   const [showBillingInfo, setShowBillingInfo] = useState<boolean>(false);
   const [cartLoad, setCartLoad] = useState<boolean>(false);
   const dispatch = useDispatch();
@@ -396,6 +397,12 @@ const Checkout = () => {
       //       ? deliveryAddress
       //       : userInfos?.businessInfo?.companyAddress || deliveryAddress)
       //   : deliveryAddress,
+      // true only when the buyer entered a different billing address; the invoice then uses it
+      customBillingAddress: !!(billinAddress && billinAddress.length > 0),
+      billingGstin:
+        billinAddress && billinAddress.length > 0 && billingGstin
+          ? billingGstin
+          : undefined,
       billingAddress:
         billinAddress && billinAddress.length > 0
           ? billinAddress
@@ -799,9 +806,10 @@ const Checkout = () => {
     }
   };
 
-  const handleOnConfirm = (data: any) => {
+  const handleOnConfirm = (data: any, gstin?: string) => {
     // console.log("Diff5", differentBilling);
     setBillingAddress(data);
+    setBillingGstin(gstin || "");
     setSameAsShipping(false);
     setDifferentBilling(differentBilling);
     setShowBillingInfo(true);
@@ -1418,8 +1426,15 @@ const Checkout = () => {
                 type="checkbox"
                 className="mr-2 accent-[#B90647]"
                 onClick={() => {
-                  setDifferentBilling(!differentBilling);
-                  setSameAsShipping(false);
+                  const next = !differentBilling;
+                  setDifferentBilling(next);
+                  // unticking goes back to the default (registered/delivery) billing address
+                  setSameAsShipping(!next);
+                  if (!next) {
+                    setShowBillingInfo(false);
+                    setBillingAddress([]);
+                    setBillingGstin("");
+                  }
                 }}
                 checked={differentBilling}
               />
@@ -1433,7 +1448,7 @@ const Checkout = () => {
                     // console.log("Diff2");
                     setDifferentBilling(false);
 
-                    setSameAsShipping(false);
+                    setSameAsShipping(true);
                     // if(billinAddress && billinAddress.length>0){
                     //   setShowBillingInfo(true);
                     // }else{
@@ -1443,6 +1458,7 @@ const Checkout = () => {
                     // setBillingAddress();
                   }}
                   onConfirm={handleOnConfirm}
+                  showGstin={userInfos?.buyerInfo?.buyerType === "B2B"}
                 />
               </>
             )}
@@ -1461,6 +1477,9 @@ const Checkout = () => {
                       ? billinAddress?.replace(/\|/g, ",  ")
                       : billinAddress}
                   </p>
+                  {billingGstin && (
+                    <p className="text-md text-brown font-regular mt-1">GSTIN: {billingGstin}</p>
+                  )}
                 </div>
                 <div className="w-full flex justify-end items-center">
                   <Button
@@ -1472,6 +1491,7 @@ const Checkout = () => {
                       setSameAsShipping(false);
                       setShowBillingInfo(false);
                       setBillingAddress([]);
+                      setBillingGstin("");
                     }}
                   >
                     Add New

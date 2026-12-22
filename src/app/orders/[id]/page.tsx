@@ -767,9 +767,9 @@ export default function OrdersPage({ params }: any) {
                     const shippingAtDelivery =
                       items.length > 0 && items.every((i: any) => isShippingAtDelivery(i?.shippingIncluded));
                     const row = (label: string, value: number, bold = false) => (
-                      <div className="flex justify-between items-center mt-2">
-                        <p className="text-md text-brown font-regular">{label}</p>
-                        <p className={`text-md ${bold ? "text-secondary font-semibold" : "text-brown font-normal"}`}>
+                      <div className={`flex justify-between items-center gap-4 mt-2 ${bold ? "border-t border-gray-200 pt-2" : ""}`}>
+                        <p className={`text-md text-brown ${bold ? "font-semibold" : "font-regular"}`}>{label}</p>
+                        <p className={`text-md whitespace-nowrap shrink-0 ${bold ? "text-secondary font-semibold" : "text-brown font-normal"}`}>
                           <span className="text-lg font-mono font-normal"> ₹</span>{" "}
                           {formatCurrencyInIndianStyle(value)}
                         </p>
@@ -789,7 +789,7 @@ export default function OrdersPage({ params }: any) {
                         {row("Subtotal (Incl. of taxes)", subtotal)}
                         {shippingAtDelivery ? (
                           <>
-                            <div className="flex justify-between items-center mt-2">
+                            <div className="flex justify-between items-center gap-4 mt-2">
                               <p className="text-md text-brown font-regular">Delivery Charges (Incl. of taxes)</p>
                               <p className="text-md text-brown font-normal">-</p>
                             </div>

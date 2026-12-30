@@ -1,4 +1,5 @@
 "use client";
+import { Truck } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -19,6 +20,7 @@ import { CiBookmark } from "react-icons/ci";
 import { FiFileText } from "react-icons/fi";
 import { IoCloseCircleSharp } from "react-icons/io5";
 import { MdOutlineLocalShipping } from "react-icons/md";
+import { SHIPPING_AT_DELIVERY_TEXT, isShippingAtDelivery } from "@/lib/shippingNote";
 import { TbMapPin2 } from "react-icons/tb";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -59,6 +61,7 @@ import { normalizePath } from "@/lib/utils";
 import SubmitEnquiryModal from "../modals/SubmitEnquiryModal";
 import { categoryPath } from "@/lib/categoryUrls";
 import { addToCartAsGuest } from "@/lib/pendingCart";
+import { apiErrorText } from "@/lib/apiErrorText";
 
 interface ProductProps {
   slug: string;
@@ -599,6 +602,9 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
     if (result?.status === 400) {
       if (result?.data?.message == "Item out of stock") {
         toast.error("Out of Stock");
+      } else {
+        // e.g. minimum / maximum order quantity
+        toast.error(apiErrorText(result?.data?.message, "Could not add this product to your cart."));
       }
     } else if (result?.status === 404) {
       toast.error("Invalid Request");
@@ -628,7 +634,7 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
   const addToCart = async (id?: any) => {
     // Guest: keep the item and continue after login (see lib/pendingCart.ts)
     if (!getCookie("token")) {
-      addToCartAsGuest(id, quantity, router, (m) => toast(m));
+      addToCartAsGuest(id, quantity);
       return;
     }
     const payloadData = {
@@ -650,13 +656,6 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
       } else {
         // // console.log('vewrhy',result?.data)
         setCookie("CartCount", result?.data?.items.length);
-        toast.success("Product Added to Cart Successfully", {
-          iconTheme: {
-            primary: "#439787",
-            secondary: "#FFFAEE",
-          },
-          duration: 3000,
-        });
         // router.push('/cart')
         router.refresh();
         // window.location.reload();
@@ -1203,21 +1202,21 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                 </div>
 
                 {/* STATUS + SKU WRAPPER */}
-                <div className={`flex flex-row items-center  gap-4 ${totalProduct?.purchaseType === "QUOTE" ? "my-4" : "my-2"}`}>
+                <div className={`flex flex-row items-center gap-2 sm:gap-4 ${totalProduct?.purchaseType === "QUOTE" ? "my-4" : "my-2"}`}>
 
                   {/* STATUS */}
                   {productData?.status == "PUBLISHED" &&
                     productData?.deletedAt == null &&
                     productData?.isActive ? (
                     <p
-                      className={`${availableStockVal > minQty ? "text-primary" : "text-secondary"
-                        } text-[14px] rounded-full px-3 py-2 w-fit`}
+                      className={`${availableStockVal >= minQty ? "text-primary" : "text-secondary"
+                        } text-[12px] sm:text-[14px] whitespace-nowrap rounded-full px-2 sm:px-3 py-1.5 sm:py-2 w-fit`}
                       style={{
-                        backgroundColor: availableStockVal > minQty ? "#DCFCE7" : "#FEE2E2",
+                        backgroundColor: availableStockVal >= minQty ? "#DCFCE7" : "#FEE2E2",
 
                       }}
                     >
-                      {availableStockVal > minQty ? "In Stock" : "Out of Stock"}
+                      {availableStockVal >= minQty ? "In Stock" : "Out of Stock"}
                     </p>
 
                   ) : (
@@ -1226,8 +1225,15 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                     </p>
                   )}
 
+                  {/* Vendor marked this product for same-day delivery */}
+                  {totalProduct?.isSameDayDelivery && (
+                    <p className="flex items-center gap-1 text-[12px] sm:text-[14px] whitespace-nowrap rounded-full px-2 sm:px-3 py-1.5 sm:py-2 w-fit bg-[#109989] text-white">
+                      <Truck size={14} aria-hidden="true" /> Same-day delivery
+                    </p>
+                  )}
+
                   {/* SKU */}
-                  <p className="text-[14px] text-brown font-normal w-fit px-2 py-2">
+                  <p className="text-[12px] sm:text-[14px] whitespace-nowrap text-brown font-normal w-fit px-0 sm:px-2 py-2">
                     SKU: {productData?.variantSku}
                   </p>
                 </div>
@@ -1427,7 +1433,7 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                       productData?.deletedAt == null &&
                       productData?.isActive && (
                         <Button
-                          disabled={loadingCartButton}
+                          disabled={loadingCartButton || !(availableStockVal >= minQty)}
                           onClick={() => addToCart(productData?._id)}
                           className={`bg-secondary rounded shadow-xs group py-[15px] hover:bg-secondary bg-opacity-100 hover:bg-opacity-85 transition ${totalProduct?.purchaseType === "ONLINE"
                             ? "md:w-[210px] w-full"
@@ -1644,6 +1650,9 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                   <></>
                 )}
                 {/* Shipping Date End */}
+                {isShippingAtDelivery(totalProduct?.shippingIncluded) && (
+                  <p className="text-sm text-brown mt-3">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                )}
 
                 {/* POLICIES */}
                 <div className=" md:flex gap-6">

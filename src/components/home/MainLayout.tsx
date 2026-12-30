@@ -16,6 +16,7 @@ import useClient from "../hooks/useClient";
 import { useEffect, useState } from "react";
 import BottomNavigation from "@/components/navigation/BottomNavigation";
 import PendingCartSync from "@/components/cart/PendingCartSync";
+import { useAppBannerVisible } from "../header/AppBanner";
 
 // The enquiry form (react-hook-form + yup) is only needed once it is opened.
 const SubmitEnquiryModal = dynamic(() => import("../modals/SubmitEnquiryModal"), {
@@ -36,6 +37,8 @@ const MainLayout = ({
   const [boqMode, setBoqMode] = useState(false);
   const pathname = usePathname();
   const isHome = pathname === "/";
+  // AppBanner (40px, above the header) hides once the app is installed or the user closes it.
+  const showAppBanner = useAppBannerVisible();
 
   const openEnquiryModal = () => {
     setBoqMode(false);
@@ -78,12 +81,20 @@ const MainLayout = ({
       <ErrorBoundary>
         <Toaster
           position={"top-right"}
-          toastOptions={{ className: "react-hot-toast abosolute mt-16 " }}
+          // Start toasts just below the fixed header (+ app banner when shown) so they
+          // never cover the header buttons; heights match the page offset below
+          containerClassName={
+            showAppBanner
+              ? "[--toast-top:131px] max-[639px]:[--toast-top:174px]"
+              : "[--toast-top:91px] max-[639px]:[--toast-top:134px]"
+          }
+          containerStyle={{ top: "var(--toast-top)" }}
+          toastOptions={{ className: "react-hot-toast" }}
         />
         <RootProvider renderBeforeRehydrate={isHome}>
           <MeDetails>
             <Header onSubmitEnquiry={openEnquiryModal} />
-            <div className="mt-[79px] bg-cream">
+            <div className={`${showAppBanner ? "mt-[119px] max-[639px]:mt-[162px]" : "mt-[79px] max-[639px]:mt-[122px]"} bg-cream`}>
               <NetworkStatusToast />
               <PendingCartSync />
               {/* Page crashes show the error screen here, so header and footer stay; cleared on navigation */}

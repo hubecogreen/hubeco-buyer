@@ -41,7 +41,7 @@ const HomeFaq = () => (
   <section className="w-full bg-cream">
     <div className="w-full max-w-[1440px] mx-auto px-4 py-[20px] md:px-8 lg:px-[100px] lg:py-[40px] text-[#203B37] grid grid-cols-1 lg:grid-cols-[35fr_65fr] gap-6 lg:gap-12 items-start">
       {/* LEFT: top offset clears the fixed 79px header */}
-      <div className="flex flex-col gap-4 lg:gap-8 lg:sticky lg:top-[110px]">
+      <div className="flex flex-col gap-4 lg:gap-8 lg:sticky lg:top-[150px]">
         <span className="inline-flex items-center gap-2 self-start rounded-md bg-[#EDF7F4] px-3 py-1.5 text-[11px] font-bold leading-[140%] tracking-[1.8px] text-[#08796D] font-['Inter',sans-serif]">
           <span className="w-2 h-2 rounded-full bg-primary" aria-hidden />
           GOT QUESTIONS?

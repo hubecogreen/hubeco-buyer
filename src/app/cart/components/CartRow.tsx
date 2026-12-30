@@ -29,11 +29,34 @@ import { TooltipArrow } from "@radix-ui/react-tooltip";
 import { setCookie } from "cookies-next";
 import { set } from "lodash";
 import { useRouter } from "next/navigation";
-import { CircularProgress } from "@chakra-ui/react";
-import { FiFileText } from "react-icons/fi";
-import QuoteCompo from "./QuoteCompoCart";
 import { normalizePath } from "@/lib/utils";
 import { apiErrorText } from "@/lib/apiErrorText";
+
+// The cart API returns internal reasons (e.g. "Shipping configuration not found for
+// this product"); show the buyer what it means for them instead
+export function buyerUnavailableText(apiMessage?: string) {
+  const msg = (apiMessage || "").toLowerCase();
+  const place = apiMessage?.match(/(?:city|state): (.+?)\.?$/i)?.[1];
+  if (place) return `This product can't be delivered to ${place}. Please try another address.`;
+  // min/max buy quantity (only for carts saved before the limit was checked, or limits changed since)
+  if (msg.includes("order quantity"))
+    return `${apiMessage?.split(". Your cart")[0].replace(/\.$/, "")}. Please remove it and add it again with a valid quantity.`;
+  if (
+    msg.includes("google") ||
+    msg.includes("map") ||
+    msg.includes("distance") ||
+    msg.includes("geocode") ||
+    msg.includes("coordinates") ||
+    msg.includes("invalid address") ||
+    msg.includes("unable to calculate distance")
+  )
+    return "We couldn't verify delivery for this address. Please check the address and try again.";
+  if (msg.includes("shipping") || msg.includes("all india") || msg.includes("warehouse"))
+    return "This product can't be delivered to this address. Please remove it or try another address.";
+  if (msg.includes("stock"))
+    return "This product is out of stock for the selected quantity. Please reduce the quantity or remove it.";
+  return "This product is not available. Please remove it to continue.";
+}
 
 interface CartRowProps {
   product: any;
@@ -384,10 +407,10 @@ export default function CartRow({
         {enable ? (
           <>
             {" "}
-            <div className="absolute z-20 h-24 max-w-[780px] w-full flex justify-center items-center bg-white/80">
+            <div className="absolute z-20 h-24 max-w-[780px] w-full flex justify-center items-center bg-cream/80">
 
-              <p className="text-secondary text-md font-medium text-wrap w-[250px] bg-[#f4f4f453] text-center py-2 border uppercase border-secondary p-2 rounded">
-              {(quoteCond || (enable===true) ) && isQuoteAvailable ? <span className="text-[11px] text-wrap w-[300px]">Available for quotes only in this delivery location.</span> : unavailableMsg || "Not Available"}
+              <p className="text-secondary text-sm font-medium text-wrap w-[400px] bg-cream text-center py-2 border border-secondary p-2 rounded">
+                {buyerUnavailableText(unavailableMsg)}
               </p>
             </div>
           </>
@@ -410,7 +433,10 @@ export default function CartRow({
               onClick={() => onClickImage()}
             />
             <div className="w-full">
-              <p className="font-medium text-brown w-full">
+              <p
+                className="font-medium text-brown w-full cursor-pointer hover:text-primary"
+                onClick={onClickImage}
+              >
                 {/* {product?.product?.variantName} */}
                 {(product?.productInfo?.productName).length > 30
                   ? (product?.productInfo?.productName).slice(0, 30) + "..."
@@ -443,7 +469,10 @@ export default function CartRow({
           </div>
         </td>
         {/* <td className="py-4 px-4 w-[15%]">{formatCurrencyInIndianStyle(product?.product?.platformPrice - Number( product?.tax / quantity))}</td> */}
-        <td className="py-4 px-4 w-[15%]">{checkAndParse(product?.productInfo?.unitPrice)}</td>
+        <td className="py-4 px-4 w-[15%]">
+          <span className="text-brown font-normal font-mono mr-1">₹</span>
+          {checkAndParse(product?.productInfo?.platformPrice)}
+        </td>
         {/* Quantity Section Start */}
         <td className="py-4 px-4 w-[20%] ">
           <div className="flex items-center  border border-borderGray w-fit">
@@ -556,7 +585,7 @@ export default function CartRow({
               </span>{" "}
               <span className="md:text-xl text-md text-brown font-semibold text-normal ">
                 {formatCurrencyInIndianStyle(
-                  product?.costBeforeGST
+                  (product?.productInfo?.platformPrice || 0) * (product?.quantity || 0)
                 )}
               </span>
             </p>
@@ -587,76 +616,8 @@ export default function CartRow({
           >
             <GoTrash className="text-white" />
           </Button>
-          {(quoteCond || (enable===true) ) && isQuoteAvailable && (
-            <div className="flex flex-row items-center justify-start w-full mt-2">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                  <Button
-                // disabled={loadingQuoteButton}
-                variant={"outline"}
-                // onClick={() => router.push(`/${product.slug}?qt=open`)}
-                onClick={() => {
-                  setIsOpen(true);
-                }}
-                className="bg-primary/10 text-lg hover:bg-primary/10 relative z-[29]  text-primary "
-              >
-                {/* {product.action}{" "}
-            {product.action === "Add to Cart" && <ArrowRight size={16} />} */}
-                {loadingQuoteButton ? (
-                  <>
-                    <CircularProgress color="#ffffff" size={6} />
-                  </>
-                ) : (
-                  <>
-                    {" "}
-                    <FiFileText
-                      // color="#A92449"
-                      size={18}
-                      className="text-current text-primary "
-                    />
-                    {/* <p className="text-secondary text-md text-medium ml-2 group-hover:text-white">
-                          Request Quote
-                        </p> */}
-                  </>
-                )}
-              </Button>
-                  </TooltipTrigger>
-                  <TooltipContent className="bg-black">
-                    <p className="text-white text-sm font-regular">Request Pricing</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-              <QuoteCompo
-              isOpen={isOpen}
-              setIsOpen={setIsOpen}
-              setQuantityForQuote={setQuantityForQuote}
-              setProductSelectedForQuote={setProductSelectedForQuote}
-              // combinations={combinations}
-              address={address?.address?address?.address:''}
-              addressId={address?.id?address?.id:''}
-              pincode={address?.postCode?address?.postCode:''}
-              products={[
-                {
-                  quantity: quantity,
-                  variantId: product?.product?._id
-                }
-              ]}
-              vendorId={product?.vendorId?product?.vendorId:""}
-            />
-         
-            </div>
-            
-          )}
         </td>
         {/* Price Section End */}
-        {quoteCond && isQuoteAvailable ? (
-    <div className="text-xs absolute font-normal text-secondary flex whitespace-nowrap pb-10 bottom-[-36px] rounded-sm flex-row left-0 w-full mt-2">
-      The shipping cost generated by the system is high. Please request the vendor for a quote for this product. <span  className="text-primary cursor-pointer hover:underline px-1" onClick={() => {
-                  setIsOpen(true);
-                }} > click here.</span>
-    </div>
-  ):<></>}
       </tr>
       {open ? (
         <AlertDialog open={open}>

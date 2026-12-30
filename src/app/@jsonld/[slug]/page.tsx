@@ -27,12 +27,13 @@ const countryName = (code?: string) => {
 };
 
 export default async function ProductJsonLd({ params }: { params: { slug: string } }) {
-  if (APP_ROUTES.has(params.slug)) return null;
-  const data = await fetchProductBySlug(params.slug);
-  const p = data?.product;
-  const variant = data?.selectedVariant || p?.variants?.[0];
-  // Missing product, or an old URL the page redirects away from
-  if (!variant || (data.slug && data.slug !== params.slug)) return null;
+  try {
+    if (APP_ROUTES.has(params.slug)) return null;
+    const data = await fetchProductBySlug(params.slug);
+    const p = data?.product;
+    const variant = data?.selectedVariant || p?.variants?.[0];
+    // Missing product, or an old URL the page redirects away from
+    if (!variant || (data.slug && data.slug !== params.slug)) return null;
 
   const assetURL = process.env.NEXT_PUBLIC_ASSET_URL || "";
   const url = `${SITE}/${params.slug}`;
@@ -112,5 +113,9 @@ export default async function ProductJsonLd({ params }: { params: { slug: string
     ],
   };
 
-  return <JsonLd data={graph} />;
+    return <JsonLd data={graph} />;
+  } catch (error) {
+    console.error("Error generating product JSON-LD:", error);
+    return null;
+  }
 }

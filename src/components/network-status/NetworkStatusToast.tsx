@@ -60,7 +60,7 @@ export default function NetworkStatusToast() {
     <div
       role="status"
       aria-live="polite"
-      className={`sticky md:top-[79px] top-[120px] z-40 border-b px-4 py-2 shadow-sm ${
+      className={`sticky md:top-[119px] top-[160px] z-40 border-b px-4 py-2 shadow-sm ${
         isOffline
           ? "border-[#F2C94C]/50 bg-cream text-[#5F4300]"
           : "border-[#A7E8D8]/60 bg-cream text-[#045B50]"

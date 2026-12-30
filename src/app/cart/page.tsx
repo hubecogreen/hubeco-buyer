@@ -36,13 +36,22 @@ import { saveCart, saveCartCount } from "@/reduxStore/slices/userSlice";
 import { Skeleton } from "@/components/ui/skeleton";
 import CartLoadingSkeleton from "./components/CartLoadingSkeleton.";
 import { apiErrorText } from "@/lib/apiErrorText";
+import { SHIPPING_AT_DELIVERY_TEXT, isShippingAtDelivery } from "@/lib/shippingNote";
 
 const Cart = () => {
-  const [loading, setLoading] = useState<boolean>(false);
+  // true until the first cart fetch finishes, so the page shows the skeleton
+  // instead of flashing "cart is empty" while the cart is still loading
+  const [loading, setLoading] = useState<boolean>(true);
   const { callApi } = useApi();
   const { refreshTokens } = useRefreshToken();
   const [cartData, setCartData] = useState<any>([]);
+  // products whose shipping is not charged in the app (added at delivery); never inferred from a 0 amount
+  const shippingAtDeliveryItems = Array.isArray(cartData) ? cartData.filter((i: any) => isShippingAtDelivery(i?.product?.productId?.shippingIncluded)) : [];
+  const allShippingAtDelivery = Array.isArray(cartData) && cartData.length > 0 && shippingAtDeliveryItems.length === cartData.length;
+  const someShippingAtDelivery = shippingAtDeliveryItems.length > 0 && !allShippingAtDelivery;
   const [cost, setCost] = useState<any>({});
+  // Summary shows both lines incl. GST, so Subtotal + Delivery = Total
+  const deliveryWithGst = Math.round(((Number(cost?.deliveryCharges) || 0) + (Number(cost?.shippingGst) || 0)) * 100) / 100;
   const [open, setOpen] = useState(false);
   const [clearCartLoading, setClearCartLoading] = useState(false);
   const [addresses, setAddresses] = useState<any>([]);
@@ -116,12 +125,28 @@ const Cart = () => {
         setCookie("CartCount", result?.data?.items?.length);
         setCost(result?.data?.cost);
         setTotalCart(result?.data);
-        result?.data?.items?.map((item: any) => {
-          if (item?.status != "available") {
-            toast.error("Please remove Out of Stock Products from Cart");
-            setShowStockMssg(true);
-          }
+        const hasUnavailableItem = result?.data?.items?.some((item: any) => {
+          const variant = item?.product;
+          const parent = variant?.productId;
+          const isVariantInactive =
+            variant &&
+            (variant.isActive === false ||
+              (variant.status && variant.status !== "PUBLISHED") ||
+              Boolean(variant.deletedAt));
+          const isParentInactive =
+            parent &&
+            typeof parent === "object" &&
+            (parent.isActive === false ||
+              (parent.currentStatus && parent.currentStatus !== "PUBLISHED"));
+          return item?.status != "available" || isVariantInactive || isParentInactive;
         });
+        if (hasUnavailableItem) {
+          toast.error("Please remove unavailable or Out of Stock Products from Cart");
+          setShowStockMssg(true);
+          setEnableCheckout(false);
+        } else {
+          setShowStockMssg(false);
+        }
       }
     } catch (e) {
       handleCartApiError(e);
@@ -162,6 +187,9 @@ const Cart = () => {
 
   const handleShippingApiError = async (err: any, address?: any) => {
     const result = err?.response;
+    if (result?.status !== 401) {
+      setEnableCheckout(false);
+    }
     if (result?.status === 400) {
       if (
         result?.data?.intent == " CART_NOT_FOUND" &&
@@ -219,12 +247,6 @@ const Cart = () => {
         // // console.log("cwvrbtn", result?.data);
         setShipErrors(result?.data?.errors);
         if (result?.data?.errors?.length > 0) {
-          toast.success("Please remove products which are not available.", {
-            iconTheme: {
-              primary: "#439787",
-              secondary: "#FFFAEE",
-            },
-          });
           setEnableCheckout(false);
         } else {
           setEnableCheckout(true);
@@ -436,7 +458,8 @@ const Cart = () => {
             {cartData && cartData.length > 0 ? (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2">
-                  <div className="bg-cream shadow rounded-lg p-4 sm:py-6 sm:px-4 max-w-2/3 border border-primary">
+                  {/* Sticky on desktop so a short cart list stays in view beside the tall summary; top = header (79px) + app banner (40px) + 16px gap */}
+                  <div className="bg-cream shadow rounded-lg p-4 sm:py-6 sm:px-4 max-w-2/3 border border-primary lg:sticky lg:top-[135px]">
                     <div className="sm:block">
                       <div className="overflow-x-auto">
                         <table className="w-full text-left">
@@ -498,7 +521,7 @@ const Cart = () => {
                       onClick={() => setOpenShipping(!openShipping)}
                     >
                       <h2 className="text-brown flex justify-between items-center font-semibold text-lg">
-                        Calculate Shipping
+                        {allShippingAtDelivery ? "Shipping Address" : "Calculate Shipping"}
                       </h2>
                       <div className="transition-all duration-300">
                         {openShipping ? <IoIosArrowUp /> : <IoIosArrowDown />}
@@ -576,10 +599,10 @@ const Cart = () => {
                       <>
                         <div className="p-4 border-t-2">
                           <div className="text-brown flex justify-between items-center mb-4">
-                            <p>Subtotal </p>
-                            {Number(cost?.price - cost?.taxes) ? (
+                            <p>Subtotal (Incl. of taxes)</p>
+                            {Number(cost?.price) ? (
                               <p className="text-brown font-regular text-md">
-                                <span className="text-brown text-lg font-normal font-mono mr-[5px]">
+                                <span className="text-brown text-lg mr-[5px]">
   {/* Content here */}
 
 
@@ -587,7 +610,7 @@ const Cart = () => {
                                   ₹
                                 </span>{" "}
                                 {formatCurrencyInIndianStyle(
-                                  Number(cost?.price - cost?.taxes)
+                                  Number(cost?.price)
                                 )}
                               </p>
                             ) : (
@@ -612,9 +635,11 @@ const Cart = () => {
                           )}
 
                           <div className="flex justify-between items-center mb-4">
-                            <p>Delivery Charges</p>
+                            <p>Delivery Charges (Incl. of taxes)</p>
                             <p>
-                              {addresses.length > 0 ? (
+                              {allShippingAtDelivery ? (
+                                <span className="text-brown">-</span>
+                              ) : addresses.length > 0 ? (
                                 cost?.deliveryCharges > 0 ? (
                                   <span className="">
                                     <span
@@ -623,7 +648,7 @@ const Cart = () => {
                                       ₹
                                     </span>
                                     {formatCurrencyInIndianStyle(
-                                      cost?.deliveryCharges
+                                      deliveryWithGst
                                     )}
                                   </span>
                                 ) : (
@@ -634,30 +659,14 @@ const Cart = () => {
                               )}
                             </p>
                           </div>
-                          <div className="flex justify-between items-center mb-1">
-                            <p>Taxes</p>
-                            {Number(cost?.taxes) ? (
-                              <p>
-                                {cost?.taxes > 0 ? (
-                                  <span className="text-brown font-regular text-md">
-                                    <span
-                                      className="text-brown text-lg font-normal font-mono mr-[5px]"
-
-                                    >
-                                      ₹
-                                    </span>
-                                    {formatCurrencyInIndianStyle(
-                                      Number(cost?.taxes)
-                                    )}
-                                  </span>
-                                ) : (
-                                  <span className="text-[#009886]">NA</span>
-                                )}
-                              </p>
-                            ) : (
-                              "-"
-                            )}
-                          </div>
+                          {allShippingAtDelivery && (
+                            <p className="text-xs text-secondary -mt-2 mb-4 w-[220px]">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                          )}
+                          {someShippingAtDelivery && (
+                            <p className="text-xs text-secondary w-[220px] -mt-2 mb-4">
+                             Delivery charges will be payable by the buyer at the time of dispatch.
+                            </p>
+                          )}
                         </div>
                         <div>
                           <div className="flex justify-between items-center font-semibold text-lg mt-0 py-3 px-4 bg-cream border border-primary">
@@ -737,6 +746,7 @@ const Cart = () => {
 
                     {/* Checkout Button */}
                     <div className="mt-6">
+                      {/* Hidden for now
                       <p className="text-sm text-brown mb-4 my-3">
                         Price includes tax.
                         <span className="text-[#009886]">
@@ -744,7 +754,7 @@ const Cart = () => {
                           Shipping costs{" "}
                         </span>{" "}
                         will be calculated at checkout.
-                      </p>
+                      </p> */}
                       <Button
                         disabled={
                           enableCheckout == true && !showStockMssg

@@ -75,6 +75,15 @@ const ProductsList: React.FC<Props> = ({
   const [priceRangeObj, setPriceRangeObj] = useState<any[]>([]);
   const [selectedAttributes, setSelectedAttributes] = useState<any[]>([]);
   const [sortBy, setSortBy] = useState<string>("");
+  // Kept in the URL (?sameDayDelivery=true) so a filtered list survives refresh and can be shared
+  const [sameDayDelivery, setSameDayDelivery] = useState<boolean>(
+    () => new URLSearchParams(window.location.search).get("sameDayDelivery") === "true"
+  );
+  // On client-side navigation (e.g. home "Shop Same Day Delivery" link) the URL can update
+  // after the first render, so read it again once mounted.
+  useEffect(() => {
+    setSameDayDelivery(new URLSearchParams(window.location.search).get("sameDayDelivery") === "true");
+  }, []);
 
   const { refreshTokens } = useRefreshToken();
   const { callApi } = useApi();
@@ -128,6 +137,7 @@ useEffect(() => {
   selectedAttributes,
   sortBy,
   searchTerm,
+  sameDayDelivery,
 ]);
 
 
@@ -184,6 +194,7 @@ useEffect(() => {
         status: status || null,
         isReturnable: isReturnable || null,
         isCancellable: isCancellable || null,
+        isSameDayDelivery: sameDayDelivery || null,
         priceRange: priceRangeObj ? priceRangeObj.join("-") : null,
         isRefundable: isRefundable || null,
         vendorIdOrSlug: vendorCode || null,
@@ -260,6 +271,14 @@ useEffect(() => {
     setSelectedAttributes(data);
   };
 
+  const filterWithSameDayDelivery = (value: boolean) => {
+    setSameDayDelivery(value);
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set("sameDayDelivery", "true");
+    else url.searchParams.delete("sameDayDelivery");
+    window.history.replaceState(null, "", url.toString());
+  };
+
   const handleSelectSortBy = (value: string) => {
     setSortBy(value === "Default" ? "" : value);
   };
@@ -281,6 +300,8 @@ useEffect(() => {
           onSubCategorySelectionChange={filterWithSubCategories}
           onPirceRangeChange={filterWithPrice}
           onSelectAttributeChange={filterWithAttrs}
+          sameDayDelivery={sameDayDelivery}
+          onSameDayDeliveryChange={filterWithSameDayDelivery}
         />
       </div>
 
@@ -302,6 +323,8 @@ useEffect(() => {
               onSubCategorySelectionChange={filterWithSubCategories}
               onPirceRangeChange={filterWithPrice}
               onSelectAttributeChange={filterWithAttrs}
+              sameDayDelivery={sameDayDelivery}
+              onSameDayDeliveryChange={filterWithSameDayDelivery}
             />
           </SheetContent>
         </Sheet>

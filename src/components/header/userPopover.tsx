@@ -10,7 +10,7 @@ import CustomButton from "../customButton/CustomButton";
 import { useRouter } from "next/navigation";
 import { deleteCookie, getCookie, setCookie } from "cookies-next";
 import { toast } from 'react-hot-toast';
-import { saveToken, saveRefreshToken, setUser } from '@/reduxStore/slices/userSlice';
+import { saveToken, saveRefreshToken, setUser, saveCartCount } from '@/reduxStore/slices/userSlice';
 import { useDispatch } from "react-redux";
 import useApi from "../Fetcher/useAPI";
 import { BsCardChecklist } from "react-icons/bs";
@@ -76,6 +76,8 @@ const UserPopover: React.FC<UserPopoverProps> = ({
       dispatch(saveRefreshToken(''));
       dispatch(setUser(''));
       deleteCookie('token');
+      deleteCookie('CartCount');
+      dispatch(saveCartCount([]));
       deleteCookie('refreshToken');
       deleteCookie('otpToken');
       deleteCookie('userRegistered');
@@ -96,6 +98,8 @@ const UserPopover: React.FC<UserPopoverProps> = ({
       dispatch(saveRefreshToken(''));
       dispatch(setUser(''));
       deleteCookie('token');
+      deleteCookie('CartCount');
+      dispatch(saveCartCount([]));
       deleteCookie('refreshToken');
       deleteCookie('otpToken');
       deleteCookie('userRegistered');

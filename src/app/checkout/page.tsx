@@ -50,6 +50,10 @@ import BillingAdd from "@/components/checkout/BillingAdd";
 import { CircularProgress } from "@chakra-ui/react";
 import useClient from "@/components/hooks/useClient";
 import { normalizePath } from "@/lib/utils";
+import { SHIPPING_AT_DELIVERY_TEXT, isShippingAtDelivery } from "@/lib/shippingNote";
+import { buyerUnavailableText } from "@/app/cart/components/CartRow";
+import { apiErrorText } from "@/lib/apiErrorText";
+import Link from "next/link";
 
 const validationSchema = yup.object().shape({
   firstName: yup
@@ -210,16 +214,23 @@ const Checkout = () => {
   const [statesData, setStatesData] = useState<any>([]);
   const [citiesData, setCitiesData] = useState<any>([]);
   const [cartData, setCartData] = useState([]);
+  // products whose shipping is not charged in the app (added at delivery); never inferred from a 0 amount
+  const shippingAtDeliveryItems = Array.isArray(cartData) ? cartData.filter((i: any) => isShippingAtDelivery(i?.product?.productId?.shippingIncluded)) : [];
+  const allShippingAtDelivery = Array.isArray(cartData) && cartData.length > 0 && shippingAtDeliveryItems.length === cartData.length;
+  const someShippingAtDelivery = shippingAtDeliveryItems.length > 0 && !allShippingAtDelivery;
   const [cost, setCost] = useState<any>({});
   const [open, setOpen] = useState(false);
   const [clearCartLoading, setClearCartLoading] = useState(false);
   const [totalCart, setTotalCart] = useState<any>([]);
   const [enablePayNow, setEnablePayNow] = useState<boolean>(false);
+  // Why the order can't be placed for the selected address ("" = it can). Blocks Pay Now.
+  const [orderBlockedMsg, setOrderBlockedMsg] = useState<string>("");
   const [checkedP, setCheckedP] = useState<boolean>(false);
   const [deliveryCharges, setDeliveryCharges] = useState<string>("");
   const [sameAsShipping, setSameAsShipping] = useState<boolean>(true);
   const [differentBilling, setDifferentBilling] = useState<boolean>(false);
   const [billinAddress, setBillingAddress] = useState<any>([]);
+  const [billingGstin, setBillingGstin] = useState<string>("");
   const [showBillingInfo, setShowBillingInfo] = useState<boolean>(false);
   const [cartLoad, setCartLoad] = useState<boolean>(false);
   const dispatch = useDispatch();
@@ -326,13 +337,20 @@ const Checkout = () => {
   const handleBuyApiError = async (err: any) => {
     const result = err && err.response;
     // console.log("errresult", err);
-    if (result.status === 401) {
+    if (result?.status === 401) {
       await refreshTokens();
       buySubscription();
       // toast.error('Unauthorized Request')
-    } else if (result.status === 404) {
+    } else if (result?.status === 404) {
       toast.error("Invalid Request.");
     } else {
+      // e.g. stock sold out or delivery no longer possible since the cart was checked
+      const msg = apiErrorText(
+        result?.data?.message,
+        "We couldn't place your order. Please try again."
+      );
+      setOrderBlockedMsg(msg);
+      toast.error(msg);
       // toast.error(
       //   err && err.response && err.response.data && err.response.data.message
       //     ? err.response.data.message
@@ -379,6 +397,12 @@ const Checkout = () => {
       //       ? deliveryAddress
       //       : userInfos?.businessInfo?.companyAddress || deliveryAddress)
       //   : deliveryAddress,
+      // true only when the buyer entered a different billing address; the invoice then uses it
+      customBillingAddress: !!(billinAddress && billinAddress.length > 0),
+      billingGstin:
+        billinAddress && billinAddress.length > 0 && billingGstin
+          ? billingGstin
+          : undefined,
       billingAddress:
         billinAddress && billinAddress.length > 0
           ? billinAddress
@@ -644,6 +668,10 @@ const Checkout = () => {
 
   const handleShippingApiError = async (err: any) => {
     const result = err?.response;
+    if (result?.status !== 401)
+      setOrderBlockedMsg(
+        "We couldn't calculate delivery for this address. Please try another address or go back to your cart."
+      );
     if (result?.status === 400) {
       if (
         result?.data?.intent == " CART_NOT_FOUND" &&
@@ -685,6 +713,12 @@ const Checkout = () => {
       } else {
         // setOpen(false);
         // refreshCart();
+
+        // Same rule as the cart page: any item that can't be delivered / is out of stock blocks payment
+        const errors = result?.data?.errors || [];
+        const blocked = errors.length ? buyerUnavailableText(errors[0]?.message) : "";
+        setOrderBlockedMsg(blocked);
+        if (blocked) toast.error(blocked);
 
         setDeliveryCharges(result?.data?.cart?.cost);
         setCost(result?.data?.cart?.cost);
@@ -772,9 +806,10 @@ const Checkout = () => {
     }
   };
 
-  const handleOnConfirm = (data: any) => {
+  const handleOnConfirm = (data: any, gstin?: string) => {
     // console.log("Diff5", differentBilling);
     setBillingAddress(data);
+    setBillingGstin(gstin || "");
     setSameAsShipping(false);
     setDifferentBilling(differentBilling);
     setShowBillingInfo(true);
@@ -852,7 +887,7 @@ const Checkout = () => {
                 <Button
                   onClick={changeDialog}
                   variant={"outline"}
-                  className="bg-transparent hover:bg-secondary hover:text-white text-secondary text-[14px] border border-secondary w-fit mt-4 "
+                  className="bg-transparent hover:bg-secondary hover:text-white text-secondary text-[14px] border border-secondary w-fit "
                 >
                   Change
                 </Button>
@@ -1374,7 +1409,7 @@ const Checkout = () => {
           )}
 
           {/* Billing Address */}
-          <div className="mb-8 mt-8">
+          <div className="mb-4 mt-4">
             <h2 className="text-lg font-semibold mb-4">Billing Address</h2>
             {/* <div className="border p-4 flex items-center justify-start">
               <Checkbox
@@ -1391,8 +1426,15 @@ const Checkout = () => {
                 type="checkbox"
                 className="mr-2 accent-[#B90647]"
                 onClick={() => {
-                  setDifferentBilling(!differentBilling);
-                  setSameAsShipping(false);
+                  const next = !differentBilling;
+                  setDifferentBilling(next);
+                  // unticking goes back to the default (registered/delivery) billing address
+                  setSameAsShipping(!next);
+                  if (!next) {
+                    setShowBillingInfo(false);
+                    setBillingAddress([]);
+                    setBillingGstin("");
+                  }
                 }}
                 checked={differentBilling}
               />
@@ -1406,7 +1448,7 @@ const Checkout = () => {
                     // console.log("Diff2");
                     setDifferentBilling(false);
 
-                    setSameAsShipping(false);
+                    setSameAsShipping(true);
                     // if(billinAddress && billinAddress.length>0){
                     //   setShowBillingInfo(true);
                     // }else{
@@ -1416,6 +1458,7 @@ const Checkout = () => {
                     // setBillingAddress();
                   }}
                   onConfirm={handleOnConfirm}
+                  showGstin={userInfos?.buyerInfo?.buyerType === "B2B"}
                 />
               </>
             )}
@@ -1434,17 +1477,21 @@ const Checkout = () => {
                       ? billinAddress?.replace(/\|/g, ",  ")
                       : billinAddress}
                   </p>
+                  {billingGstin && (
+                    <p className="text-md text-brown font-regular mt-1">GSTIN: {billingGstin}</p>
+                  )}
                 </div>
                 <div className="w-full flex justify-end items-center">
                   <Button
                     variant={"outline"}
-                    className="border-secondary border text-secondary "
+                    className="border-secondary border text-secondary bg-cream hover:bg-cream"
                     onClick={() => {
                       // console.log("Diff1");
                       setDifferentBilling(true);
                       setSameAsShipping(false);
                       setShowBillingInfo(false);
                       setBillingAddress([]);
+                      setBillingGstin("");
                     }}
                   >
                     Add New
@@ -1454,10 +1501,10 @@ const Checkout = () => {
             )}
           </div>
           {/* Payment Section */}
-          <div className="my-8">
+          <div className="my-4">
             <h2 className="text-lg font-semibold mb-4">Payment</h2>
-            <div className="border border-gray-300 rounded-md bg-[#F4F4F4]">
-              <div className="flex items-center mb-4 border-b pb-5 bg-white p-5">
+            <div className="border border-gray-300 rounded-md bg-cream">
+              <div className="flex items-center mb-4 border-b pb-5 bg-cream p-5">
                 <input
                   type="checkbox"
                   className="mr-2 z-10 accent-[#B90647]"
@@ -1481,7 +1528,7 @@ const Checkout = () => {
                   loading="lazy"
                 />
               </div>
-              <p className="text-sm text-brown mt-2 text-center pb-10 px-10">
+              <p className="text-sm text-brown mt-2 text-center pb-2 px-10">
                 After clicking "Pay now", you will be redirected to Cashfree to
                 complete your purchase securely.
               </p>
@@ -1490,11 +1537,19 @@ const Checkout = () => {
 
           {/* Pay Now Button */}
           <div>
+            {orderBlockedMsg && (
+              <p className="text-secondary text-sm border border-secondary bg-cream rounded p-2 mb-3">
+                {orderBlockedMsg}{" "}
+                <Link href="/cart" className="text-primary underline">
+                  Go to cart
+                </Link>
+              </p>
+            )}
             <Button
               title={"Pay Now"}
               onClick={buySubscription}
               disabled={
-                enablePayNow
+                enablePayNow || !!orderBlockedMsg
                 //  == true &&
                 // (sameAsShipping == true || differentBilling)
                 //   ? false
@@ -1508,7 +1563,7 @@ const Checkout = () => {
           </div>
         </div>
         {/* Right Column: Order Summary */}
-        <div className="p-6 bg-[#F4F4F4] h-fit">
+        <div className="p-6 bg-cream border-2 border-gray-200 h-fit">
           <h2 className="text-lg font-semibold mb-4">Order Summary</h2>
           {cartLoad ? (
             <>
@@ -1627,11 +1682,11 @@ const Checkout = () => {
             />
           </div> */}
 
-              <div className="py-7">
+              <div className="py-7 mt-4 border-t border-gray-200">
                 {cost?.price && (
                   <div className="flex justify-between mb-2">
                     <p className="text-md text-brown font-regular">
-                      Subtotal
+                      Subtotal (Incl. of taxes)
                     </p>
                     <p className="text-brown font-semibold text-md flex item-center justify-start">
                     <span className="text-brown text-lg font-normal font-mono mr-1.5">
@@ -1640,36 +1695,38 @@ const Checkout = () => {
                         ₹
                       </span>{" "}
                       {formatCurrencyInIndianStyle(
-                        Number(cost?.price) - Number(cost?.taxes)
+                        Number(cost?.price)
                       )}
                     </p>
                   </div>
                 )}
                 {/* {cost?.deliveryCharges && ( */}
                 <div className="flex justify-between mb-2">
-                  <p>Delivery Charges</p>
-                  <p className="text-brown font-semibold text-md flex item-center justify-start">
+                  <p>Delivery Charges (Incl. of taxes)</p>
+                  {allShippingAtDelivery ? (
+                    <p className="text-brown font-semibold text-md">-</p>
+                  ) : cost?.deliveryCharges === 0 ? (
+                    <p className="text-[#009886] font-semibold text-md">Free</p>
+                  ) : (
+                    <p className="text-brown font-semibold text-md flex item-center justify-start">
                   <span className="text-brown text-lg font-normal font-mono mr-[5px]">
 
                       {" "}
                       ₹
                     </span>{" "}
-                    {formatCurrencyInIndianStyle(cost?.deliveryCharges)}
+                    {formatCurrencyInIndianStyle(
+                      Math.round(((Number(cost?.deliveryCharges) || 0) + (Number(cost?.shippingGst) || 0)) * 100) / 100
+                    )}
                   </p>
+                  )}
                 </div>
-                {/* )} */}
-                {cost?.taxes && (
-                  <div className="flex justify-between mb-2">
-                    <p>Taxes</p>
-                    <p className="text-brown font-semibold text-md flex item-center justify-start">
-                    <span className="text-brown text-lg font-normal font-mono mr-[5px]">
-                        {" "}
-                        ₹
-                      </span>{" "}
-                      {formatCurrencyInIndianStyle(cost?.taxes)}
-                    </p>
-                  </div>
+                {allShippingAtDelivery && (
+                  <p className="text-xs text-secondary -mt-1 mb-2">{SHIPPING_AT_DELIVERY_TEXT}</p>
                 )}
+                {someShippingAtDelivery && (
+                  <p className="text-xs text-brown -mt-1 mb-2">Shipping for some items is payable by buyer during dispatch</p>
+                )}
+                {/* )} */}
                 {cost?.totalCost && (
                   <div className="flex justify-between font-semibold text-lg mt-4">
                     <p>Total</p>

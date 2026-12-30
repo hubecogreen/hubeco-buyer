@@ -376,10 +376,10 @@ const OrderTimeline: React.FC<TimelineProps> = ({
                     : ""}
                 </p>
                 {statusKey == "cancellation_requested" && (
-                  <p className="text-sm text-brown capitalize bg-[#f7f7f7] p-3 rounded h-full mt-1">
+                  <p className="text-sm text-brown capitalize bg-cream border border-gray-200 p-3 rounded h-full mt-1">
                     {/* {status.timestamp ? dayjs(status.timestamp).format("dddd, MMM D, hh:mm A") : ""} */}
 
-                    <span className="text-sm font-medium text-brown">
+                    <span className="text-sm font-medium text-primary">
                       Reason :{" "}
                     </span>
                     <ViewMore
@@ -391,8 +391,8 @@ const OrderTimeline: React.FC<TimelineProps> = ({
                 )}
                 {status.previousStatus == "cancellation_requested" &&
                   status.currentStatus == "confirmed" && (
-                    <p className="text-sm text-brown capitalize bg-[#f7f7f7] p-3 rounded h-full mt-1">
-                      <span className="text-sm font-medium text-brown">
+                    <p className="text-sm text-brown capitalize bg-cream border border-gray-200 p-3 rounded h-full mt-1">
+                      <span className="text-sm font-medium text-primary">
                         Reason :{" "}
                       </span>
                       <ViewMore

@@ -28,6 +28,7 @@ import useClient from "@/components/hooks/useClient";
 import useGetBuyer from "@/components/hooks/useGetBuyer";
 import { normalizePath } from "@/lib/utils";
 import { orderPaymentGateway } from "@/lib/paymentGateway";
+import { SHIPPING_AT_DELIVERY_TEXT, isShippingAtDelivery } from "@/lib/shippingNote";
 
 export default function OrdersPage({ params }: any) {
   const id = params?.id;
@@ -257,6 +258,31 @@ export default function OrdersPage({ params }: any) {
 
   if (!isClient) return <></>;
 
+  // Purchase order download for one order; shown next to that order's "View Order"
+  const renderPurchaseOrderButton = (order: any) => {
+    if (!order?.purchaseOrder) return null;
+    const isB2B = buyer?.buyerInfo?.buyerType === "B2B";
+    return (
+      <Button
+        onClick={(e) => {
+          // the row click selects the order; downloading should not
+          e.stopPropagation();
+          handleDownload(
+            `${assetURL}/${order?.purchaseOrder}`,
+            isB2B
+              ? `Purchase Order ${order?.purchaseOrderNumber}`
+              : `Order ${order?.purchaseOrderNumber}`
+          );
+        }}
+        variant={"outline"}
+        className="ml-5 !py-0 w-fit !h-[35px] !px-2 border-primary text-cream rounded-[6px] bg-primary hover:bg-primary hover:text-cream"
+      >
+        <MdOutlineFileDownload color="#FFFEF8" />
+        {buyer?.buyerInfo?.buyerType === "B2C" ? "Download Order" : "Download Purchase Order"}
+      </Button>
+    );
+  };
+
   return (
     <div className="bg-cream min-h-screen">
       <head>
@@ -398,9 +424,10 @@ export default function OrdersPage({ params }: any) {
                                         View Order
                                       </span>
                                     )}
+                                    {renderPurchaseOrderButton(order)}
                                   </p>
                                   {/* {order?.buyerInvoiceLink && (
-                                <Button variant={'outline'} className="ml-3 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg:white hover:bg-white" ><MdOutlineFileDownload color="#9B314A" /> Download Invoice</Button>
+                                <Button variant={'outline'} className="ml-3 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg-cream hover:bg-cream" ><MdOutlineFileDownload color="#9B314A" /> Download Invoice</Button>
                               )} */}
                                 </div>
                                 <p className="text-xl text-brown font-semibold w-full">
@@ -423,7 +450,7 @@ export default function OrdersPage({ params }: any) {
                                       )
                                     }
                                     variant={"outline"}
-                                    className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg:white hover:bg-white hover:text-secondary"
+                                    className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg-cream hover:bg-cream hover:text-secondary"
                                   >
                                     <MdOutlineFileDownload color="#9B314A" />{" "}
                                     Download Invoice
@@ -465,7 +492,7 @@ export default function OrdersPage({ params }: any) {
                                       )
                                     }
                                     variant={"outline"}
-                                    className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg:white hover:bg-white hover:text-secondary "
+                                    className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg-cream hover:bg-cream hover:text-secondary "
                                   >
                                     <MdOutlineFileDownload color="#9B314A" />{" "}
                                     Download Credit Note
@@ -562,6 +589,7 @@ export default function OrdersPage({ params }: any) {
                                     View Order
                                   </span>
                                 )}
+                                {renderPurchaseOrderButton(order)}
                               </p>
                               <p className="text-xl text-brown font-semibold w-full flex md:justify-start justify-center items-center ">
                                 {/* {order?.order?.item?.productName} */}
@@ -626,7 +654,7 @@ export default function OrdersPage({ params }: any) {
                                     )
                                   }
                                   variant={"outline"}
-                                  className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg:white hover:bg-white hover:text-secondary "
+                                  className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-secondary text-secondary rounded-none bg-cream hover:bg-cream hover:text-secondary "
                                 >
                                   <MdOutlineFileDownload color="#9B314A" />{" "}
                                   Download Credit Note
@@ -720,37 +748,34 @@ export default function OrdersPage({ params }: any) {
                         {orderData?.alternateNumber}
                       </p>
                     )}
-                    <div className="w-fit flex justify-center items-center">
-                      {" "}
-                      {selectedOrder?.purchaseOrder && (
-                        <Button
-                          onClick={() =>
-                            // window.open(`${assetURL}/${order?.buyerInvoiceLink}`, "_blank")
-                            handleDownload(
-                              `${assetURL}/${selectedOrder?.purchaseOrder}`,buyer?.buyerInfo?.buyerType === 'B2B' ? `Purchase Order ${selectedOrder?.purchaseOrderNumber}` : `Order ${selectedOrder?.purchaseOrderNumber}`
-                            )
-                          }
-                          variant={"outline"}
-                          className="mt-2 !py-0 w-fit !h-[35px] !px-2 border-primary text-cream rounded-none bg-primary hover:bg-primary hover:text-cream rounded-[6px]"
-                        >
-                          {buyer?.buyerInfo?.buyerType === "B2C" ? (
-                            <>
-                              <MdOutlineFileDownload color="#109989" />
-                              Download Order
-                            </>
-                          ) : (
-                            <>
-                              <MdOutlineFileDownload color="#FFFEF8" />
-                              Download Purchase Order
-                            </>
-                          )}
-                        </Button>
-                      )}
-                    </div>
                   </div>
-                  {inChildOrder ? (
-                    <>
-                      {" "}
+                  {(() => {
+                    // Read from the saved order items, never the cart: the cart is reused for later orders.
+                    const items = (inChildOrder ? [selectedOrder] : orderData?.orders || [])
+                      .map((o: any) => o?.item)
+                      .filter(Boolean);
+                    const sum = (f: (i: any) => number) =>
+                      items.reduce((t: number, i: any) => t + (Number(f(i)) || 0), 0);
+                    const delivery = sum((i) => Number(i.deliveryCharges || 0) + Number(i.shippingGst || 0));
+                    const subtotal = sum(
+                      (i) =>
+                        Number(i.buyerTaxes?.applicableUnitPrice || 0) * Number(i.quantity || 0) +
+                        Number(i.tax || 0) -
+                        Number(i.shippingGst || 0)
+                    );
+                    const total = sum((i) => i.totalPrice);
+                    const shippingAtDelivery =
+                      items.length > 0 && items.every((i: any) => isShippingAtDelivery(i?.shippingIncluded));
+                    const row = (label: string, value: number, bold = false) => (
+                      <div className={`flex justify-between items-center gap-4 mt-2 ${bold ? "border-t border-gray-200 pt-2" : ""}`}>
+                        <p className={`text-md text-brown ${bold ? "font-semibold" : "font-regular"}`}>{label}</p>
+                        <p className={`text-md whitespace-nowrap shrink-0 ${bold ? "text-secondary font-semibold" : "text-brown font-normal"}`}>
+                          <span className="text-lg font-mono font-normal"> ₹</span>{" "}
+                          {formatCurrencyInIndianStyle(value)}
+                        </p>
+                      </div>
+                    );
+                    return (
                       <div
                         className={`${
                           selectedOrder?.isRFQOrder === true
@@ -761,153 +786,22 @@ export default function OrdersPage({ params }: any) {
                         <p className="text-md text-brown font-semibold  mb-2">
                           Total Order Summary
                         </p>
-                        <div className="flex justify-between items-center">
-                          <p className="text-md text-brown font-regular">
-                            SubTotal
-                          </p>
-                          <p className="text-md text-brown font-regular">
-                            <span className="text-brown text-lg font-mono font-normal">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              Number(
-                                selectedOrder?.item?.buyerTaxes
-                                  ?.applicableUnitPrice
-                              ) * Number(selectedOrder?.item?.quantity)
-                            )}
-                          </p>
-                        </div>
-                        <div className="flex justify-between items-center mt-2">
-                          <p className="text-md text-brown font-regular">
-                            Tax Amount
-                          </p>
-                          <p className="text-md text-brown font-normal ruby">
-                            <span className="text-brown text-lg font-mono font-normal">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              selectedOrder?.item?.tax
-                            )}
-                          </p>
-                        </div>
-                        <div className="flex justify-between items-center mt-2">
-                          <p className="text-md text-brown font-regular">
-                            Delivery Charges
-                          </p>
-                          <p className="text-md text-brown font-normal ruby">
-                            <span className="text-brown text-lg font-normal font-mono">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              selectedOrder?.item?.deliveryCharges
-                            )}
-                          </p>
-                        </div>
-                        <div className="flex justify-between items-center mt-2">
-                          <p className="text-md text-brown font-regular">
-                            Total
-                          </p>
-                          <p className="text-md text-secondary font-semibold ">
-                            <span className="text-secondary text-lg font-normal font-mono">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              selectedOrder?.item?.totalPrice
-                            )}
-                          </p>
-                        </div>
+                        {row("Subtotal (Incl. of taxes)", subtotal)}
+                        {shippingAtDelivery ? (
+                          <>
+                            <div className="flex justify-between items-center gap-4 mt-2">
+                              <p className="text-md text-brown font-regular">Delivery Charges (Incl. of taxes)</p>
+                              <p className="text-md text-brown font-normal">-</p>
+                            </div>
+                            <p className="text-xs text-brown">{SHIPPING_AT_DELIVERY_TEXT}</p>
+                          </>
+                        ) : (
+                          row("Delivery Charges (Incl. of taxes)", delivery)
+                        )}
+                        {row("Total Amount", total, true)}
                       </div>
-                    </>
-                  ) : (
-                    <>
-                      <div
-                        className={`${
-                          selectedOrder?.isRFQOrder === true
-                            ? "hidden"
-                            : "md:w-[40%] w-full"
-                        }`}
-                      >
-                        <p className="text-md text-brown font-semibold  mb-2">
-                          Total Order Summary
-                        </p>
-                        <div className="flex justify-between items-center">
-                          <p className="text-md text-brown font-regular">
-                            SubTotal
-                          </p>
-                          <p className="text-md text-brown font-regular">
-                            <span className="text-brown text-lg font-normal font-mono">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              orderData?.cartId?.cost?.price -
-                                orderData?.cartId?.cost?.taxes
-                            )}
-                          </p>
-                        </div>
-                        <div className="flex justify-between items-center mt-2">
-                          <p className="text-md text-brown font-regular">
-                            Tax Amount
-                          </p>
-                          <p className="text-md text-brown font-normal ruby">
-                            <span className="text-brown text-lg font-normal font-monospace">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              orderData?.cartId?.cost?.taxes
-                            )}
-                          </p>
-                        </div>
-                        <div className="flex justify-between items-center mt-2">
-                          <p className="text-md text-brown font-regular">
-                            Delivery Charges
-                          </p>
-                          <p className="text-md text-brown font-normal ruby">
-                            <span className="text-brown text-lg font-mono font-normal">
-                              {" "}
-                              ₹
-                            </span>{" "}
-                            {formatCurrencyInIndianStyle(
-                              orderData?.cartId?.cost?.deliveryCharges
-                            )}
-                          </p>
-                        </div>
-                        <div>
-                          <div className="flex justify-between items-center mt-2">
-                            <p className="text-md text-brown font-regular">
-                              Total
-                            </p>
-                            <p className="text-md text-secondary font-semibold ">
-                              <span className="text-secondary text-lg font-mono font-normal">
-                                {" "}
-                                ₹
-                              </span>{" "}
-                              {formatCurrencyInIndianStyle(
-                                orderData?.cartId?.cost?.totalCost
-                              )}
-                            </p>
-                          </div>
-                          {orderData?.cartId?.cost?.roundedValue !== 0 && (
-                            <p className="text-brown w-full text-start text-xs font-regular">
-                              {" "}
-                              Amount rounded off to{" "}
-                              <span className="text-brown text-xs font-mono font-normal mr-0">
-                                ₹
-                              </span>
-                              <span>
-                                {orderData?.cartId?.cost?.roundedValue}*
-                              </span>
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </>
-                  )}
+                    );
+                  })()}
                   {/* <div className={`${selectedOrder?.isRFQOrder===true ?'hidden': 'w-[40%]'}`}>
                   <p className="text-md text-brown font-semibold  mb-2">
                     Total Order Summary
@@ -988,24 +882,58 @@ export default function OrdersPage({ params }: any) {
 
               {/* Refund Intitae  Section Start */}
               {selectedOrder && selectedOrder?.refundDetails && (
-                <div className="w-full my-4 p-3 bg-[#F4F4F4] py-8 px-4 rounded ">
-                  <p className="text-md text-[#EDA740] font-semibold">
-                    Refund Processed
-                    <span className="ml-2 text-brown font-medium cursor-pointer">
-                      (Refund ID :{" "}
-                      {selectedOrder?.refundDetails?.mihpayid
-                        ? `${selectedOrder?.refundDetails?.mihpayid}`
-                        : selectedOrder?.refundDetails?.txnNumber
-                        ? `${selectedOrder?.refundDetails?.txnNumber}`
-                        : ""}{" "}
-                      )
-                    </span>
+                <div className="w-full my-4 p-3 bg-cream border border-gray-200 py-8 px-4 rounded ">
+                  {/* request_id is the gateway's refund id (mihpayid is the payment id); txnNumber is for offline refunds */}
+                  <p
+                    className={`text-md font-semibold ${
+                      selectedOrder?.status === "refund_completed"
+                        ? "text-green-600"
+                        : "text-[#EDA740]"
+                    }`}
+                  >
+                    {selectedOrder?.status === "refund_completed"
+                      ? "Refund Completed"
+                      : "Refund Processed"}
+                    {(selectedOrder?.refundDetails?.request_id ||
+                      selectedOrder?.refundDetails?.txnNumber) && (
+                      <span className="ml-2 text-brown font-medium">
+                        (Refund ID :{" "}
+                        {selectedOrder?.refundDetails?.request_id ||
+                          selectedOrder?.refundDetails?.txnNumber}
+                        )
+                      </span>
+                    )}
                   </p>
-                  <p className="text-sm text-brown font-regular mt-4">
-                    Your refund is being processed. It should reflect in your
-                    bank account within 4-7 business days (excluding bank
-                    holidays)
-                  </p>
+                  {selectedOrder?.status === "refund_completed" ? (
+                    <>
+                      {/* saved by the backend when the gateway confirms the refund */}
+                      <div className="text-sm text-brown mt-4 space-y-1">
+                        {[
+                          ["Refund Amount", selectedOrder?.refundDetails?.refundDetails?.refundAmount],
+                          ["Refund Date", selectedOrder?.refundDetails?.refundDetails?.refundDate],
+                          ["Bank Reference Number", selectedOrder?.refundDetails?.refundDetails?.bankRefNum],
+                          ["Payment Method", selectedOrder?.refundDetails?.refundDetails?.paymentMethod],
+                        ]
+                          .filter(([, value]) => value)
+                          .map(([label, value]) => (
+                            <p key={label}>
+                              <span className="font-semibold">{label}:</span> {value}
+                            </p>
+                          ))}
+                      </div>
+                      <p className="text-sm text-brown font-regular mt-4">
+                        Your refund has been credited to your original payment
+                        method. If you don&apos;t see it, please contact your
+                        bank with the bank reference number.
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-brown font-regular mt-4">
+                      Your refund is being processed. It should reflect in your
+                      bank account within 4-7 business days (excluding bank
+                      holidays)
+                    </p>
+                  )}
                 </div>
               )}
 

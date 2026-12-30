@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
 import { CiBookmark } from "react-icons/ci";
+import { Truck } from "lucide-react";
 import { IoBookmark } from "react-icons/io5";
 import * as getEndpoint from "../../network/EndPoints";
 import useRefreshToken from "../hooks/useRefreshToken";
@@ -23,6 +24,7 @@ import { normalizePath } from "@/lib/utils";
 
 import SubmitEnquiryModal from "@/components/modals/SubmitEnquiryModal";
 import { addToCartAsGuest } from "@/lib/pendingCart";
+import { apiErrorText } from "@/lib/apiErrorText";
 
 
 const ProductCard = ({
@@ -47,6 +49,7 @@ const ProductCard = ({
     maxBuyQty: number;
     platformPrice: any;
     purchaseType: any;
+    isSameDayDelivery?: boolean;
   };
 }) => {
   const [isClicked, setIsClicked] = useState(false);
@@ -123,6 +126,9 @@ const ProductCard = ({
     if (result?.status === 400) {
       if (result?.data?.message == "Item out of stock") {
         toast.error("Out of Stock");
+      } else {
+        // e.g. minimum / maximum order quantity
+        toast.error(apiErrorText(result?.data?.message, "Could not add this product to your cart."));
       }
     } else if (result?.status === 404) {
       toast.error("Invalid Request");
@@ -191,7 +197,7 @@ const ProductCard = ({
   const addToCart = async (id?: any) => {
     // Guest: keep the item and continue after login (see lib/pendingCart.ts)
     if (!getCookie("token")) {
-      addToCartAsGuest(id, quantity, router, (m) => toast(m));
+      addToCartAsGuest(id, quantity);
       return;
     }
 
@@ -213,13 +219,6 @@ const ProductCard = ({
         handleApiError(result?.errorData, id);
       } else {
         setCookie("CartCount", result?.data?.items.length);
-        toast.success("Product Added to Cart Successfully", {
-          iconTheme: {
-            primary: "#439787",
-            secondary: "#FFFAEE",
-          },
-          duration: 3000,
-        });
         router.refresh();
       }
     } catch (error) {
@@ -358,6 +357,11 @@ const ProductCard = ({
           onClick={() => router.push(`/${product.slug}`)}
         />
         <div className="flex">
+          {product?.isSameDayDelivery && (
+            <span className="absolute top-2  flex items-center gap-1 rounded-r bg-[#109989] px-2 pr-4 py-1 text-xs font-semibold text-white shadow after:absolute after:bottom-0 after:right-0 after:top-0 after:w-[11px] after:bg-cream after:[clip-path:polygon(100%_0,100%_100%,0_50%)]">
+              <Truck size={14} aria-hidden="true" /> Same-day delivery
+            </span>
+          )}
           {/* {product?.mrp == product?.discountedPrice ? null : (
             <>
               {calculateDiscountPercentage(

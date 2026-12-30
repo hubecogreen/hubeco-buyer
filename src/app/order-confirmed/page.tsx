@@ -116,11 +116,11 @@ const Checkout = () => {
           </div>
         </div>
         {/* Right Column: Order Summary */}
-        <div className="p-6 bg-[#F4F4F4] h-fit">
+        <div className="p-6 bg-cream border-2 border-gray-200 h-fit">
           <h2 className="text-lg font-semibold mb-4 text-brown">Order Summary</h2>
           <div className="w-full">
             {products.map((product, index) => (
-              <div className="flex w-full py-3" key={index}>
+              <div className="flex w-full py-3 border-b border-gray-200" key={index}>
                 <Image
                   src={product.image}
                   alt={product.title}

@@ -20,6 +20,7 @@ import { getCookie, setCookie } from "cookies-next";
 import { saveWishlist } from "@/reduxStore/slices/userSlice";
 import { normalizePath } from "@/lib/utils";
 import { addToCartAsGuest } from "@/lib/pendingCart";
+import { apiErrorText } from "@/lib/apiErrorText";
 
 interface ProductCardProps {
   product: any;
@@ -63,6 +64,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
         result?.data?.message == "Item out of stock"
       ) {
         toast.error("Out of Stock");
+      } else {
+        // e.g. minimum / maximum order quantity
+        toast.error(apiErrorText(result?.data?.message, "Could not add this product to your cart."));
       }
     } else if (result?.status === 404) {
       toast.error("Invalid Request");
@@ -139,7 +143,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
   const addToCart = async (id?: any) => {
     // Guest: keep the item and continue after login (see lib/pendingCart.ts)
     if (!getCookie("token")) {
-      addToCartAsGuest(id, quantity, router, (m) => toast(m));
+      addToCartAsGuest(id, quantity);
       return;
     }
     const payloadData = {
@@ -160,13 +164,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
         handleApiError(result?.errorData, id);
       } else {
         setCookie("CartCount", result?.data?.items.length);
-        toast.success("Product Added to Cart Successfully", {
-          iconTheme: {
-            primary: "#439787",
-            secondary: "#FFFAEE",
-          },
-          duration: 3000,
-        });
         router.refresh();
       }
     } catch (error) {
@@ -349,7 +346,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
                     <></>
                   ) : (
                     <p className="text-xl text-[#01B6A3] font-bold">
-                      <span className="text-xl text-[#01B6A3] mr-1 font-mono font-normal">
+                      <span className="text-xl text-[#01B6A3] mr-1">
                         ₹
                       </span>
 

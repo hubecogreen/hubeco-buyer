@@ -432,7 +432,7 @@ const CustomReturnPopup = ({ open, onClose, orderId }: any) => {
           <div className="flex justify-end items-center mt-6">
             <Button
               type="button"
-              className="py-2 px-4 bg-secondaryBg text-brown rounded hover:bg-secondaryBg ml-6"
+              className="py-2 px-4 bg-cream text-primary border border-primary rounded hover:bg-cream ml-6"
               onClick={onClose}
             >
               Cancel

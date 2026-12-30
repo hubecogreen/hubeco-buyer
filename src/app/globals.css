@@ -235,7 +235,7 @@ input.picker[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .rupee {
-  font-family: "Inter", "Roboto", "Segoe UI", sans-serif !important;
+  font-family: var(--rupee-font), "Inter", "Roboto", "Segoe UI", sans-serif !important;
   font-weight: 500;
 }
 

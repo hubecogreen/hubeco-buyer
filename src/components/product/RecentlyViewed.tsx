@@ -12,6 +12,7 @@ import { useSelector } from 'react-redux';
 import type { RootState } from '@/reduxStore';
 import ProductCard from './RecentViewCard';
 import { setCookie } from "cookies-next";
+import { apiErrorText } from "@/lib/apiErrorText";
 
 
 
@@ -33,6 +34,9 @@ export default function RecentlyViewed() {
       if (result?.status === 400) {
         if(result?.data?.message=='Item out of stock'){
             toast.error('Out of Stock');
+        } else {
+          // e.g. minimum / maximum order quantity
+          toast.error(apiErrorText(result?.data?.message, "Could not add this product to your cart."));
         }
         
       } else if (result?.status === 404) {
@@ -64,13 +68,6 @@ export default function RecentlyViewed() {
             handleCartApiError(result?.errorData, id);
           } else {
             setCookie('CartCount',result?.data?.items.length)
-            toast.success("Product Added to Cart Successfully",{
-              iconTheme: {
-                primary: "#439787",
-                secondary: "#FFFAEE",
-              },
-              duration: 3000
-            });
           }
         } catch (error) {
          // // console.log(error);

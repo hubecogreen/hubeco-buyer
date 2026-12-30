@@ -202,7 +202,7 @@ export default function QuoteCompo({
         }}
       >
         <DialogContent
-          className={`max-w-lg h-fit pb-12 ${addOpen && "hidden"}`}
+          className={`max-w-lg h-fit pb-12 bg-cream ${addOpen && "hidden"}`}
         >
           <DialogHeader>
             <DialogTitle className="text-xl font-bold">
@@ -218,7 +218,7 @@ export default function QuoteCompo({
               <label className="relative inline-block w-full">
                 <input
                   type="date"
-                  className="border w-full rounded px-3 py-2 focus:outline-none picker"
+                  className="border w-full rounded px-3 py-2 bg-cream focus:outline-none picker"
                   placeholder="Select Date"
                   onChange={(e) => setQuoteDueDate(e.target.value)}
                   min={new Date().toISOString().split("T")[0]}
@@ -238,7 +238,7 @@ export default function QuoteCompo({
               </label>
               <textarea
                 placeholder="Submission Instructions"
-                className="border w-full rounded px-3 py-2 focus:outline-none"
+                className="border w-full rounded px-3 py-2 bg-cream focus:outline-none"
                 onChange={(e) => {
                   if (e.target.value.length < 3) {
                     setSubmissionInstructionError(
@@ -261,7 +261,7 @@ export default function QuoteCompo({
               </label>
               <textarea
                 placeholder="Type here"
-                className="border w-full rounded px-3 py-2 focus:outline-none"
+                className="border w-full rounded px-3 py-2 bg-cream focus:outline-none"
                 onChange={(e) => {
                   // if (e.target.value.length > 100) {
                   //   setNotesError("Notes should be less than 100 characters");

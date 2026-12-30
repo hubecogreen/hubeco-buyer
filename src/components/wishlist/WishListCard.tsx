@@ -97,13 +97,6 @@ const WishListCard: React.FC<ProductCardProps> = ({
       } else {
         await handleDeleteWishlist();
         setCookie("CartCount", result?.data?.items.length);
-        toast.success("Product Added to Cart Successfully", {
-          iconTheme: {
-            primary: "#439787",
-            secondary: "#FFFAEE",
-          },
-          duration: 3000,
-        });
         reloadWishlist();
         router.refresh();
         window.location.reload();
@@ -359,7 +352,7 @@ const WishListCard: React.FC<ProductCardProps> = ({
                       : "text-md  font-medium text-[#ababab] line-through ml-2"
                   }`}
                 >
-                  <span className="text-xl text-[#01B6A3] mr-1" style={{fontWeight:'400',fontFamily:'monospace'}}> ₹</span>{product?.platformPrice}
+                  <span className="text-xl text-[#01B6A3] mr-1" style={{fontWeight:'400',fontFamily: "var(--rupee-font), monospace"}}> ₹</span>{product?.platformPrice}
                 </p> */}
               </div>
             ) : (

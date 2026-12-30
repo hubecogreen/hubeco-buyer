@@ -63,7 +63,8 @@ const PrivateRoute = ({ children }: PrivateRouteProps) => {
 
       if (!token) {
         if (privateRoutes.some(route => currentPath.startsWith(route))) {
-          await router.push('/login')
+          // Come back here after login (e.g. guest opening /cart)
+          await router.push(`/login?redirect=${encodeURIComponent(currentPath + window.location.search)}`)
         }
 
         setValidate(false)

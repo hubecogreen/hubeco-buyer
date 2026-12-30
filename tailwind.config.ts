@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss"
+import defaultTheme from "tailwindcss/defaultTheme"
 
 const config = {
   darkMode: ["class"],
@@ -18,6 +19,11 @@ const config = {
       },
     },
     extend: {
+      // The ₹ spans across the site use font-mono; the Inter ₹ glyph comes first so ₹
+      // renders in Inter while any other characters keep the default monospace font
+      fontFamily: {
+        mono: ["var(--rupee-font)", ...defaultTheme.fontFamily.mono],
+      },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":

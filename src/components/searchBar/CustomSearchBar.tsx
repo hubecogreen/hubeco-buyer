@@ -10,10 +10,8 @@ import animationData from "../../../public/animations/nodatafound.json";
 import { Input } from "../ui/input";
 import { Search } from "lucide-react";
 import useClient from "../hooks/useClient";
-import { normalizePath } from "@/lib/utils";
 import LottieWrapper from "../LottieWrapper";
 import { getProductCategoryTree } from "@/lib/productCategoryTreeCache";
-import { categoryPath, categoryPathById } from "@/lib/categoryUrls";
 
 interface CustomSearchBarProps {
   customStyles?: React.CSSProperties;
@@ -46,11 +44,6 @@ const SearchBar: React.FC<CustomSearchBarProps> = ({
   const { refreshTokens } = useRefreshToken();
   const [isDropdownOpen, setIsDropdownOpen] = useState(showDropdown);
   const [products, setProducts] = useState<any[]>([]);
-  const [brands, setBrands] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [subCategories, setSubCategories] = useState<any[]>([]);
-  const [childCategories, setChildCategories] = useState<any[]>([]);
-  const [vendors, setVendors] = useState<any[]>([]);
   const [noSearch, setNoSearch] = useState(false);
   const [targetedCustomer, setTargetedCustomer] = useState<string>("not_set");
   const [currentPlaceholderIndex, setCurrentPlaceholderIndex] = useState(0);
@@ -114,20 +107,7 @@ useEffect(() => {
   // Fetch dynamic placeholders and categories from API on component mount
   useEffect(() => {
     getDynamicPlaceholders();
-    getCategories();
   }, []);
-
-  // Function to fetch categories for enhancing subcategory data
-  const getCategories = async () => {
-    try {
-      const data = await getProductCategoryTree(callApi);
-      if (Array.isArray(data) && data.length > 0) {
-        setCategories(data);
-      }
-    } catch (error) {
-      console.error("Error fetching categories:", error);
-    }
-  };
 
   // Function to fetch dynamic placeholders from categories
   const getDynamicPlaceholders = async () => {
@@ -264,68 +244,9 @@ useEffect(() => {
                   (targetedCustomer === "not_set" ? "ALL" : targetedCustomer) ||
                   item.targetCustomer === "ALL")
             );
-            const subCategories = result?.data.filter(
-              (item: any) => item.type === myKeys[1]
-            );
-            const childCategories = result?.data.filter(
-              (item: any) => item.type === myKeys[2]
-            );
-            const vendors = result?.data.filter(
-              (item: any) => item.type === myKeys[3]
-            );
-
-            // Enhance subcategories with parent category information if available
-            const enhancedSubCategories = subCategories.map((subCat: any) => {
-              // Try to find the parent category from the categories data
-              const parentCategory = categories.find((cat: any) => 
-                cat.subCategories?.some((sub: any) => sub._id === subCat.id)
-              );
-              
-              if (parentCategory) {
-                return {
-                  ...subCat,
-                  parentCategoryName: parentCategory.name,
-                  parentCategorySlug: parentCategory.seoSlug
-                };
-              }
-              return subCat;
-            });
-
-            // Enhance child categories with parent category and subcategory information
-            const enhancedChildCategories = childCategories.map((childCat: any) => {
-              // Find the parent subcategory and its parent category
-              let parentSubCategory = null;
-              let parentCategory = null;
-              
-              for (const cat of categories) {
-                if (cat.subCategories) {
-                  for (const subCat of cat.subCategories) {
-                    if (subCat.childCategories?.some((child: any) => child._id === childCat.id)) {
-                      parentSubCategory = subCat;
-                      parentCategory = cat;
-                      break;
-                    }
-                  }
-                  if (parentSubCategory && parentCategory) break;
-                }
-              }
-              
-              if (parentCategory && parentSubCategory) {
-                return {
-                  ...childCat,
-                  parentCategoryName: parentCategory.name,
-                  parentCategorySlug: parentCategory.seoSlug,
-                  parentSubCategoryName: parentSubCategory.name,
-                  parentSubCategorySlug: parentSubCategory.seoSlug
-                };
-              }
-              return childCat;
-            });
-
+            // Only products are shown in the dropdown (categories/vendors hidden per client)
             setProducts(products);
-            setSubCategories(enhancedSubCategories);
-            setChildCategories(enhancedChildCategories);
-            setVendors(vendors);
+            setNoSearch(products.length === 0);
           } else {
             setNoSearch(true);
           }
@@ -340,11 +261,6 @@ useEffect(() => {
 
   const clearSearchResults = () => {
     setProducts([]);
-    setCategories([]);
-    setSubCategories([]);
-    setChildCategories([]);
-    setVendors([]);
-    setBrands([]);
     const shouldHideDropdown = false;
     setIsDropdownOpen(shouldHideDropdown);
     if (onDropdownToggle) {
@@ -481,125 +397,6 @@ useEffect(() => {
             </>
           ) : (
             <>
-              {/* Child Categories Section - Priority 1 */}
-              {childCategories.length > 0 && (
-                <div>
-                  <h3 className="text-md font-semibold p-2 mt-1 text-[#B90647]">
-                    Child Categories
-                  </h3>
-                  {childCategories.map((childCategory, index) => {
-                    return (
-                      <div
-                        key={index}
-                        className="px-[10px] py-[10px] group hover:bg-gray-200 cursor-pointer border-b border-[#f4f4f4]"
-                        onClick={() => {
-                          setClickedResult(true);
-                          setIsNavigating(true);
-                          setIsDropdownOpen(false);
-                          setSearchQuery("");
-                          if (onChange) onChange("");
-                          if (onDropdownToggle) onDropdownToggle(false);
-                          
-                          setTimeout(() => {
-                            window.location.href = categoryPathById(categories, childCategory?.id) ?? "/products";
-                            setIsNavigating(false);
-                          }, 100);
-                        }}
-                      >
-                        <div className="flex justify-start items-center">
-                          {childCategory && childCategory?.image && (
-                            <Image
-                              src={
-                                childCategory && childCategory?.image
-                                  ? (
-                                      assetURL +
-                                      "/" +
-                                      childCategory?.image
-                                    ).includes("//admin")
-                                    ? (
-                                        assetURL +
-                                        "/" +
-                                        childCategory?.image
-                                      ).replace("//admin", "/admin")
-                                    : `${assetURL}/${childCategory?.image}`
-                                  : "/images/product-placeholder.webp"
-                              }
-                              alt={childCategory?.name}
-                              width={30}
-                              height={30}
-                              className="w-[30px] h-[30px] rounded"
-                            />
-                          )}
-                          <div>
-                            <p className=" ml-2 text-brown group-hover:text-secondary group-hover:font-medium text-normal text-sm">
-                              {childCategory?.name}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Sub Categories Section - Priority 2 */}
-              {subCategories.length > 0 && (
-                <div>
-                  <h3 className="text-md font-semibold p-2 mt-1 text-[#B90647]">
-                    Sub Categories
-                  </h3>
-                  {subCategories.map((subCategory, index) => {
-                    return (
-                      <div
-                        key={index}
-                        className="px-[10px] py-[10px] group hover:bg-gray-200 cursor-pointer border-b border-[#f4f4f4]"
-                        onClick={() => {
-                          setClickedResult(true);
-                          setIsNavigating(true);
-                          setIsDropdownOpen(false);
-                          setSearchQuery("");
-                          if (onChange) onChange("");
-                          if (onDropdownToggle) onDropdownToggle(false);
-                          
-                          // Use window.location for more reliable navigation
-                          setTimeout(() => {
-                            window.location.href = categoryPathById(categories, subCategory?.id) ?? "/products";
-                            setIsNavigating(false);
-                          }, 100);
-                        }}
-                      >
-                        <div className="flex justify-start items-center">
-                          {subCategory && subCategory?.image && (
-                            <Image
-                              src={
-                                subCategory?.image
-                                  ? normalizePath(
-                                      `${assetURL}/${subCategory?.image}`
-                                    )
-                                  : "/images/product-placeholder.webp"
-                              }
-                              alt={subCategory?.name}
-                              width={30}
-                              height={30}
-                              onError={(e) => {
-                                e.currentTarget.src =
-                                  "/images/product-placeholder.webp";
-                              }}
-                              loading="lazy"
-                              className="w-[30px] h-[30px] rounded"
-                            />
-                          )}
-                          <div>
-                            <p className=" ml-2 text-brown group-hover:text-secondary group-hover:font-medium text-normal text-sm">
-                              {subCategory?.name}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
 
               {/* Products Section - Priority 3 */}
               {products.length > 0 && (
@@ -685,124 +482,6 @@ useEffect(() => {
                 </div>
               )}
 
-              {/* Main Categories Section - Priority 4 */}
-              {categories.length > 0 && (
-                <div>
-                  <h3 className="text-md font-semibold p-2 mt-1 text-[#B90647]">
-                    Main Categories
-                  </h3>
-                  {categories.map((category, index) => {
-                    return (
-                      <div
-                        key={index}
-                        className="px-[10px] py-[10px] group hover:bg-gray-200 cursor-pointer border-b border-[#f4f4f4]"
-                        onClick={() => {
-                          setClickedResult(true);
-                          setIsNavigating(true);
-                          setIsDropdownOpen(false);
-                          setSearchQuery("");
-                          if (onChange) onChange("");
-                          if (onDropdownToggle) onDropdownToggle(false);
-                          
-                          setTimeout(() => {
-                            window.location.href = categoryPath(category?.seoSlug);
-                            setIsNavigating(false);
-                          }, 100);
-                        }}
-                      >
-                        <div className="flex justify-start items-center">
-                          {category && category?.image && (
-                            <Image
-                              src={
-                                category?.image
-                                  ? normalizePath(
-                                      `${assetURL}/${category?.image}`
-                                    )
-                                  : "/images/product-placeholder.webp"
-                              }
-                              alt={category?.name}
-                              width={30}
-                              height={30}
-                              onError={(e) => {
-                                e.currentTarget.src =
-                                  "/images/product-placeholder.webp";
-                              }}
-                              loading="lazy"
-                              className="w-[30px] h-[30px] rounded"
-                            />
-                          )}
-                          <div>
-                            <p className=" ml-2 text-brown group-hover:text-secondary group-hover:font-medium text-normal text-sm">
-                              {category?.name}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Vendors Section - Priority 5 */}
-              {vendors.length > 0 && (
-                <div>
-                  <h3 className="text-md font-semibold p-2 mt-1 text-[#B90647]">
-                    Vendors
-                  </h3>
-                  {vendors.map((vendor, index) => {
-                    return (
-                      <div
-                        key={index}
-                        className="px-[10px] py-[10px] group hover:bg-gray-200 cursor-pointer border-b border-[#f4f4f4]"
-                        onClick={() => {
-                          setClickedResult(true);
-                          setIsNavigating(true);
-                          setIsDropdownOpen(false);
-                          setSearchQuery("");
-                          if (onChange) onChange("");
-                          if (onDropdownToggle) onDropdownToggle(false);
-                          
-                          // Use window.location for more reliable navigation
-                          setTimeout(() => {
-                            window.location.href = `/brands/${vendor?.businessInfo?.slug}`;
-                            setIsNavigating(false);
-                          }, 100);
-                        }}
-                      >
-                        <div className="flex justify-start items-center">
-                          {vendor &&
-                            vendor?.businessInfo &&
-                            vendor?.businessInfo?.logo && (
-                              <Image
-                                src={
-                                  vendor?.businessInfo?.logo
-                                    ? normalizePath(
-                                        `${assetURL}/${vendor?.businessInfo?.logo}`
-                                      )
-                                    : "/images/product-placeholder.webp"
-                                }
-                                alt={vendor?.businessInfo?.companyName}
-                                width={30}
-                                height={30}
-                                onError={(e) => {
-                                  e.currentTarget.src =
-                                    "/images/product-placeholder.webp";
-                                }}
-                                loading="lazy"
-                                className="w-[30px] h-[30px] rounded"
-                              />
-                            )}
-                          <div>
-                            <p className=" ml-2 text-brown group-hover:text-secondary group-hover:font-medium text-normal text-sm">
-                              {vendor?.businessInfo?.companyName}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
             </>
           )}
         </div>

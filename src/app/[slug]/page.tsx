@@ -108,7 +108,12 @@ export async function generateMetadata({
 }
 
 const Page = async ({ params }: { params: { slug: string } }) => {
-  const productData = await fetchProductBySlug(params.slug);
+  let productData = null;
+  try {
+    productData = await fetchProductBySlug(params.slug);
+  } catch (error) {
+    console.error("Error fetching product in Page:", error);
+  }
 
   // Old or differently-cased product URL: send visitors and search engines to the current one
   if (productData?.slug && productData.slug !== params.slug) {

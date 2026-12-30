@@ -5,7 +5,7 @@ const CartLoadingSkeleton = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-2">
-        <div className="bg-white shadow rounded-lg p-4 sm:py-6 sm:px-4">
+        <div className="bg-cream shadow rounded-lg p-4 sm:py-6 sm:px-4">
           <div className="bg-[#F4F4F4] w-full h-14 mb-4 rounded" />
           
           {[1, 2, 3].map((item) => (
@@ -39,7 +39,7 @@ const CartLoadingSkeleton = () => {
       </div>
 
       <div className="lg:col-span-1">
-        <div className="bg-white shadow rounded-lg p-6">
+        <div className="bg-cream shadow rounded-lg p-6">
           {/* Shipping Calculator Header */}
           <Skeleton className="h-12 w-full mb-4" />
           

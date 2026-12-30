@@ -3,6 +3,7 @@ import HeroSection from "@/components/home/hero/heroSection";
 import GreenFinancing from "./financing/GreenFinancing";
 import CategoryList from "../categories/CategoryList";
 import HomeFaq from "./faq/HomeFaq";
+import StoreBanner from "./StoreBanner";
 
 const TrustedBy = dynamic(() => import("./Trusts/TrustedBy"), {
   loading: () => <div className="min-h-[180px]" />,
@@ -38,9 +39,12 @@ const HomePage = () => {
   return (
     <div className="bg-cream">
       {/* Optimize for Speed Index - Load everything immediately but efficiently */}
-      <div className="banner-section mx-auto md:h-full ">
+      {/* Keep the original home hero mounted so its functionality can be restored later. */}
+      {/* <div className="hidden banner-section mx-auto md:h-full" aria-hidden="true">
         <HeroSection />
-      </div>
+      </div> */}
+
+      <StoreBanner />
 
       <div className="category-section mx-auto">
         <CategoryList />
@@ -81,7 +85,7 @@ const HomePage = () => {
       </div>
         <HomeFaq />
       {/* id: target of the FAQ "Contact Us" button; scroll-mt clears the fixed header */}
-      <div id="contact" className="contact-section mx-auto scroll-mt-[90px] bg-cream">
+      <div id="contact" className="contact-section mx-auto scroll-mt-[130px] bg-cream">
         <ContactSection />
       </div>
     

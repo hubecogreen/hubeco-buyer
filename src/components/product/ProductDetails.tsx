@@ -58,6 +58,7 @@ import SimilarProducts from "./SimilarProducts";
 import useClient from "../hooks/useClient";
 import Custom404 from "../404/page";
 import { normalizePath } from "@/lib/utils";
+import PolicyDialog from "./PolicyDialog";
 import SubmitEnquiryModal from "../modals/SubmitEnquiryModal";
 import { categoryPath } from "@/lib/categoryUrls";
 import { addToCartAsGuest } from "@/lib/pendingCart";
@@ -1678,109 +1679,12 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                               src={"/images/CancelS.svg"}
                             />
                             <div className="flex flex-col pl-3 h-[45px] justify-center items-center">
-                              {totalProduct?.cancellationPolicy
-                                ?.cancellationPolicyDoc ? (
-                                <p className="text-sm text-brown text-normal h-[45px] max-w-[95px]">
-                                  {totalProduct?.cancellationPolicy?.cancellationPolicyDoc.endsWith(
-                                    ".pdf"
-                                  ) ? (
-                                    <Link
-                                      target="_blank"
-                                      href={`${assetURL}/${totalProduct?.cancellationPolicy?.cancellationPolicyDoc}`}
-                                      className="text-secondary text-sm font-normal"
-                                    >
-                                      Cancellation{" "}
-                                      <span className="text-brown text-sm font-normal">
-                                        Available.
-                                      </span>
-                                    </Link>
-                                  ) : (
-                                    <>
-                                      <Dialog>
-                                        <DialogTrigger
-                                          asChild
-                                          className="max-w-[90%]"
-                                        >
-                                          {/* <Button variant="outline">View</Button> */}
-                                          <Link href="#" className="mr-3">
-                                            <p className="text-secondary text-sm font-normal">
-                                              Cancellation{" "}
-                                              <span className="text-brown text-sm font-normal cursor-default">
-                                                Available
-                                              </span>
-                                            </p>
-                                          </Link>
-                                        </DialogTrigger>
-                                        <DialogContent className="w-[98%] fixed  h-[98%] lg:w-full ">
-                                          <DialogClose className="flex justify-end absolute z-50 right-[15px] top-[15px] w-full shadow-2xl">
-                                            <IoCloseCircleSharp
-                                              color="white"
-                                              size={30}
-                                            />
-                                          </DialogClose>
-                                          <div className="h-full w-full ">
-                                            <Image
-                                              // src={`${assetURL}/${totalProduct?.cancellationPolicy?.cancellationPolicyDoc}`}
-                                              // src={
-                                              //   totalProduct?.cancellationPolicy
-                                              //     ?.cancellationPolicyDoc
-                                              //     ? (
-                                              //         assetURL +
-                                              //         "/" +
-                                              //         totalProduct
-                                              //           ?.cancellationPolicy
-                                              //           ?.cancellationPolicyDoc
-                                              //       ).includes("//admin")
-                                              //       ? (
-                                              //           assetURL +
-                                              //           "/" +
-                                              //           totalProduct
-                                              //             ?.cancellationPolicy
-                                              //             ?.cancellationPolicyDoc
-                                              //         ).replace("//admin", "/admin")
-                                              //       : `${assetURL}/${totalProduct?.cancellationPolicy?.cancellationPolicyDoc}`
-                                              //     : "/images/product-placeholder.webp"
-                                              // }
-                                              src={
-                                                totalProduct?.cancellationPolicy
-                                                  ?.cancellationPolicyDoc
-                                                  ? normalizePath(
-                                                    `${assetURL}/${totalProduct.cancellationPolicy.cancellationPolicyDoc}`
-                                                  )
-                                                  : "/images/product-placeholder.webp"
-                                              }
-                                              className="p-[10px] rounded "
-                                              onError={(e) => {
-                                                e.currentTarget.src =
-                                                  "images/failedToLoadImage.webp";
-                                              }}
-                                              loading="lazy"
-                                              objectFit="cover"
-                                              alt={"cancelCertificate"}
-                                              fill={true}
-                                              width={200}
-                                              height={200}
-                                            />
-                                          </div>
-                                        </DialogContent>
-                                      </Dialog>
-                                    </>
-                                  )}
-                                </p>
-                              ) : (
-                                <p className="text-sm text-brown text-normal h-[45px] max-w-[95px]">
-                                  <div
-                                    // target="_blank"
-                                    // href={`https://docs.google.com/viewer?url=${assetURL}/${totalProduct?.cancellationPolicy?.cancellationPolicyDoc}`}
-                                    className="text-secondary text-sm font-normal"
-                                  >
-                                    Cancellation{" "}
-                                    <span className="text-brown text-sm font-normal">
-                                      Available.
-                                    </span>
-                                  </div>
-                                </p>
-                              )}
+                              <p className="text-sm text-brown text-normal h-[45px] max-w-[95px]">
+                                <PolicyDialog policy={totalProduct?.cancellationPolicy}>
+                                  <span className="text-secondary">Cancellation </span>
+                                  <span className="text-brown">Available.</span>
+                                </PolicyDialog>
+                              </p>
                             </div>
                           </div>
                         ) : (
@@ -1832,123 +1736,14 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                               src={"/images/ReturnS.svg"}
                             />
                             <div className="flex flex-col pl-3 h-[45px] justify-center items-center">
-                              {totalProduct?.returnPolicy?.returnPolicyDoc ? (
-                                <p className="text-sm text-brown text-normal h-[45px] max-w-[100px]">
-                                  {/* {totalProduct?.returnPolicy?.durationInDays} days{" "}
-                            <Link
-                              target="_blank"
-                             // href={`https://docs.google.com/viewer?url=${assetURL}/${totalProduct?.returnPolicy?.returnPolicyDoc}`}
-                              className="text-secondary text-sm font-normal"
-                            >
-                              Return Policy.
-                            </Link> */}
-
-                                  {totalProduct?.returnPolicy?.returnPolicyDoc.endsWith(
-                                    ".pdf"
-                                  ) ? (
-                                    <Link
-                                      target="_blank"
-                                      href={`${assetURL}/${totalProduct?.returnPolicy?.returnPolicyDoc}`}
-                                      className="text-brown text-sm font-normal "
-                                    >
-                                      {totalProduct?.returnPolicy?.durationInDays}{" "}
-                                      days{" "}
-                                      <span className="text-secondary text-sm font-normal !cursor-pointer">
-                                        Return Policy
-                                      </span>
-                                      .
-                                    </Link>
-                                  ) : (
-                                    <>
-                                      <Dialog>
-                                        <DialogTrigger
-                                          asChild
-                                          className="max-w-[90%]"
-                                        >
-                                          {/* <Button variant="outline">View</Button> */}
-                                          <Link href="#" className=" md:mr-3">
-                                            <p className="text-brown text-sm font-normal cursor-default">
-                                              {
-                                                totalProduct?.returnPolicy
-                                                  ?.durationInDays
-                                              }{" "}
-                                              days{" "}
-                                              <span className="text-secondary text-sm font-normal !cursor-pointer">
-                                                Return Policy.
-                                              </span>
-                                            </p>
-                                          </Link>
-                                        </DialogTrigger>
-                                        <DialogContent className="w-[98%] fixed  h-[98%] lg:w-full ">
-                                          <DialogClose className="flex justify-end absolute z-50 right-[15px] top-[15px] w-full shadow-2xl">
-                                            <IoCloseCircleSharp
-                                              color="white"
-                                              size={30}
-                                            />
-                                          </DialogClose>
-                                          <div className="h-full w-full ">
-                                            <Image
-                                              // src={`${assetURL}/${totalProduct?.returnPolicy?.returnPolicyDoc}`}
-                                              // src={
-                                              //   totalProduct?.returnPolicy
-                                              //     ?.returnPolicyDoc
-                                              //     ? (
-                                              //         assetURL +
-                                              //         "/" +
-                                              //         totalProduct?.returnPolicy
-                                              //           ?.returnPolicyDoc
-                                              //       ).includes("//admin")
-                                              //       ? (
-                                              //           assetURL +
-                                              //           "/" +
-                                              //           totalProduct?.returnPolicy
-                                              //             ?.returnPolicyDoc
-                                              //         ).replace("//admin", "/admin")
-                                              //       : `${assetURL}/${totalProduct?.returnPolicy?.returnPolicyDoc}`
-                                              //     : "/images/product-placeholder.webp"
-                                              // }
-                                              src={
-                                                totalProduct?.returnPolicy
-                                                  ?.returnPolicyDoc
-                                                  ? normalizePath(
-                                                    `${assetURL}/${totalProduct.returnPolicy.returnPolicyDoc}`
-                                                  )
-                                                  : "/images/product-placeholder.webp"
-                                              }
-                                              className="p-[10px] rounded "
-                                              onError={(e) => {
-                                                e.currentTarget.src =
-                                                  "images/failedToLoadImage.webp";
-                                              }}
-                                              loading="lazy"
-                                              objectFit="cover"
-                                              alt={"cancelCertificate"}
-                                              fill={true}
-                                              width={200}
-                                              height={200}
-                                            />
-                                          </div>
-                                        </DialogContent>
-                                      </Dialog>
-                                    </>
-                                  )}
-                                </p>
-                              ) : (
-                                <p className="text-sm text-brown text-normal h-[45px] max-w-[100px]">
-                                  <div
-                                    // target="_blank"
-                                    // href={`https://docs.google.com/viewer?url=${assetURL}/${totalProduct?.returnPolicy?.returnPolicyDoc}`}
-                                    className="text-brown text-sm font-normal "
-                                  >
-                                    {totalProduct?.returnPolicy?.durationInDays}{" "}
-                                    days{" "}
-                                    <span className="text-secondary text-sm font-normal">
-                                      Return Policy
-                                    </span>
-                                    .
-                                  </div>
-                                </p>
-                              )}
+                              <p className="text-sm text-brown text-normal h-[45px] max-w-[100px]">
+                                <PolicyDialog policy={totalProduct?.returnPolicy}>
+                                  <span className="text-brown">
+                                    {totalProduct?.returnPolicy?.durationInDays} days{" "}
+                                  </span>
+                                  <span className="text-secondary">Return Policy.</span>
+                                </PolicyDialog>
+                              </p>
                             </div>
                           </div>
                         ) : (
@@ -2000,112 +1795,14 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                               src={"/images/RefundS.svg"}
                             />
                             <div className="flex flex-col pl-3 h-[45px] justify-center items-center">
-                              {totalProduct?.refundPolicy?.refundPolicyDoc ? (
-                                <p className="text-sm text-brown text-normal h-[45px] max-w-[100px]">
-                                  {totalProduct?.refundPolicy?.refundPolicyDoc.endsWith(
-                                    ".pdf"
-                                  ) ? (
-                                    <Link
-                                      target="_blank"
-                                      href={`${assetURL}/${totalProduct?.refundPolicy?.refundPolicyDoc}`}
-                                      className="text-brown text-sm font-normal cursor-default"
-                                    >
-                                      {totalProduct?.refundPolicy?.durationInDays}{" "}
-                                      days{" "}
-                                      <span className="text-secondary text-sm font-normal !cursor-pointer">
-                                        {" "}
-                                        Refund Policy.
-                                      </span>
-                                    </Link>
-                                  ) : (
-                                    <>
-                                      <Dialog>
-                                        <DialogTrigger
-                                          asChild
-                                          className="max-w-[90%]"
-                                        >
-                                          <Link href="#" className=" md:mr-3">
-                                            <p className="text-brown text-sm font-normal cursor-default">
-                                              {
-                                                totalProduct?.refundPolicy
-                                                  ?.durationInDays
-                                              }{" "}
-                                              days{" "}
-                                              <span className="text-secondary text-sm font-normal !cursor-pointer">
-                                                Refund Policy.
-                                              </span>
-                                            </p>
-                                          </Link>
-                                        </DialogTrigger>
-                                        <DialogContent className="w-[98%] fixed  h-[98%] lg:w-full ">
-                                          <DialogClose className="flex justify-end absolute z-50 right-[15px] top-[15px] w-full shadow-2xl">
-                                            <IoCloseCircleSharp
-                                              color="white"
-                                              size={30}
-                                            />
-                                          </DialogClose>
-                                          <div className="h-full w-full ">
-                                            <Image
-                                              // src={
-                                              //   totalProduct?.refundPolicy
-                                              //     ?.refundPolicyDoc
-                                              //     ? (
-                                              //         assetURL +
-                                              //         "/" +
-                                              //         totalProduct?.refundPolicy
-                                              //           ?.refundPolicyDoc
-                                              //       ).includes("//admin")
-                                              //       ? (
-                                              //           assetURL +
-                                              //           "/" +
-                                              //           totalProduct?.refundPolicy
-                                              //             ?.refundPolicyDoc
-                                              //         ).replace("//admin", "/admin")
-                                              //       : `${assetURL}/${totalProduct?.refundPolicy?.refundPolicyDoc}`
-                                              //     : "/images/product-placeholder.webp"
-                                              // }
-                                              src={
-                                                totalProduct?.refundPolicy
-                                                  ?.refundPolicyDoc
-                                                  ? normalizePath(
-                                                    `${assetURL}/${totalProduct.refundPolicy.refundPolicyDoc}`
-                                                  )
-                                                  : "/images/product-placeholder.webp"
-                                              }
-                                              className="p-[10px] rounded "
-                                              onError={(e) => {
-                                                e.currentTarget.src =
-                                                  "images/failedToLoadImage.webp";
-                                              }}
-                                              loading="lazy"
-                                              objectFit="cover"
-                                              alt={"cancelCertificate"}
-                                              fill={true}
-                                              width={200}
-                                              height={200}
-                                            />
-                                          </div>
-                                        </DialogContent>
-                                      </Dialog>
-                                    </>
-                                  )}
-                                </p>
-                              ) : (
-                                <p className="text-sm text-brown text-normal h-[45px] max-w-[100px]">
-                                  <div
-                                    //  target="_blank"
-                                    //  href={`https://docs.google.com/viewer?url=${assetURL}/${totalProduct?.refundPolicy?.refundPolicyDoc}`}
-                                    className="text-brown text-sm font-normal cursor-default"
-                                  >
-                                    {totalProduct?.refundPolicy?.durationInDays}{" "}
-                                    days{" "}
-                                    <span className="text-secondary text-sm font-normal">
-                                      {" "}
-                                      Refund Policy.
-                                    </span>
-                                  </div>
-                                </p>
-                              )}
+                              <p className="text-sm text-brown text-normal h-[45px] max-w-[100px]">
+                                <PolicyDialog policy={totalProduct?.refundPolicy}>
+                                  <span className="text-brown">
+                                    {totalProduct?.refundPolicy?.durationInDays} days{" "}
+                                  </span>
+                                  <span className="text-secondary">Refund Policy.</span>
+                                </PolicyDialog>
+                              </p>
                             </div>
                           </div>
                         ) : (

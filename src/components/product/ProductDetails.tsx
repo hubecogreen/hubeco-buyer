@@ -1035,6 +1035,9 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                         backgroundSize: `${ZOOM_LEVEL * 100}% ${ZOOM_LEVEL * 100}%`,
                         backgroundPosition: `${position.x}% ${position.y}%`,
                         transition: "background-position 0.1s ease-out",
+                        // white photo backgrounds take the site's cream colour (zoom view too)
+                        backgroundColor: "#FFFEF8",
+                        backgroundBlendMode: "multiply",
                       }}
                     >
                       {/* Main Image */}
@@ -1051,7 +1054,7 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                         }
                         alt={`Main Image ${selectedImageIndex + 1}`}
                         fill
-                        className={`${zoomable ? "opacity-0" : "opacity-100"} object-contain w-full h-full`}
+                        className={`${zoomable ? "opacity-0" : "opacity-100"} object-contain w-full h-full mix-blend-multiply`}
                         onError={(e) => (e.currentTarget.src = "images/failedToLoadImage.webp")}
                         loading="lazy"
                         onMouseEnter={handleMouseEnter}
@@ -1129,7 +1132,7 @@ const ProductDetails: React.FC<ProductProps> = ({ slug }: any) => {
                                 alt={`Thumbnail ${index + 1}`}
                                 width={187}
                                 height={218}
-                                className="object-contain"
+                                className="object-contain mix-blend-multiply"
                                 loading="lazy"
                                 onError={(e) => (e.currentTarget.src = "images/failedToLoadImage.webp")}
                               />

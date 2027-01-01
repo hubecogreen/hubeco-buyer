@@ -345,7 +345,7 @@ const ProductCard = ({
               : "/images/product-placeholder.webp"
           }
           alt={product?.productName}
-          className="w-full h-[314px] object-contain px-4 pt-10"
+          className="w-full h-[314px] object-contain px-4 pt-10 mix-blend-multiply"
 
           height={400}
           width={400}
